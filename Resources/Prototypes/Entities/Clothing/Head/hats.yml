@@ -531,8 +531,8 @@
 - type: entity
   parent: ClothingHeadBase
   id: ClothingHeadHatSurgcapBlue
-  name: surgical cap
-  description: A blue cap surgeons wear during operations. Keeps their hair from tickling your internal organs.
+  name: blue surgery cap
+  description: A blue medical surgery cap to prevent the surgeon's hair from entering the insides of the patient!
   components:
   - type: Sprite
     sprite: Clothing/Head/Hats/surgcap_blue.rsi
@@ -548,8 +548,8 @@
 - type: entity
   parent: ClothingHeadBase
   id: ClothingHeadHatSurgcapGreen
-  name: surgical cap
-  description: A green cap surgeons wear during operations. Keeps their hair from tickling your internal organs.
+  name: green surgery cap
+  description: A green medical surgery cap to prevent the surgeon's hair from entering the insides of the patient!
   components:
   - type: Sprite
     sprite: Clothing/Head/Hats/surgcap_green.rsi
@@ -562,8 +562,8 @@
 - type: entity
   parent: ClothingHeadBase
   id: ClothingHeadHatSurgcapPurple
-  name: surgical cap
-  description: A purple cap surgeons wear during operations. Keeps their hair from tickling your internal organs.
+  name: burgundy surgery cap
+  description: A burgundy medical surgery cap to prevent the surgeon's hair from entering the insides of the patient!
   components:
   - type: Sprite
     sprite: Clothing/Head/Hats/surgcap_purple.rsi

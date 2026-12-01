@@ -75,7 +75,7 @@
 - type: entity
   parent: ClothingOuterStorageBase
   id: ClothingOuterVestHazard
-  name: hi-viz vest
+  name: hazard vest # WOLFGATE EDIT - Original: hi-viz vest
   description: A high-visibility vest used in work zones.
   components:
   # WOLFGATE(Genitals) START: anatomy coverage

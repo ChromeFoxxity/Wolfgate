@@ -3409,26 +3409,6 @@
     coolingCoefficient: 0.1
 
 - type: entity
-  parent: ClothingOuterStorageBase
-  id: WGMeridianClothingSuitHazardvest
-  components:
-  - type: Sprite
-    sprite: _WG/MeridianClothing/OuterClothing/hazardvest.rsi
-    state: icon
-  - type: Clothing
-    sprite: _WG/MeridianClothing/OuterClothing/hazardvest.rsi
-
-- type: entity
-  parent: ClothingOuterStorageBase
-  id: WGMeridianClothingSuitHazardvestPress
-  components:
-  - type: Sprite
-    sprite: _WG/MeridianClothing/OuterClothing/hazardvest_press.rsi
-    state: icon
-  - type: Clothing
-    sprite: _WG/MeridianClothing/OuterClothing/hazardvest_press.rsi
-
-- type: entity
   parent: ClothingOuterBase
   id: WGMeridianClothingSuitHeartSweater
   components:

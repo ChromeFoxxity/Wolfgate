@@ -99,6 +99,8 @@
 # Paramed:
     ClothingUniformJumpsuitParamedic: 4
     ClothingUniformJumpskirtParamedic: 4
+    ClothingUniformJumpsuitParamedicFormal: 4
+    ClothingUniformJumpskirtParamedicFormal: 4
     ClothingOuterWinterPara: 2
     ClothingShoesBootsWinterParamedic: 2
     ClothingOuterCoatParamedicWB: 2

@@ -1991,12 +1991,6 @@
     head: WGMeridianClothingHeadHatsImperial
 
 - type: loadout
-  id: WGMeridianLoadoutClothingHeadHatsIntern
-  price: 0
-  equipment:
-    head: WGMeridianClothingHeadHatsIntern
-
-- type: loadout
   id: WGMeridianLoadoutClothingHeadHatsTophatBalloon
   price: 0
   equipment:
@@ -4491,18 +4485,6 @@
   price: 0
   equipment:
     outerClothing: WGMeridianClothingSuitFrenchtrench
-
-- type: loadout
-  id: WGMeridianLoadoutClothingSuitHazardvest
-  price: 0
-  equipment:
-    outerClothing: WGMeridianClothingSuitHazardvest
-
-- type: loadout
-  id: WGMeridianLoadoutClothingSuitHazardvestPress
-  price: 0
-  equipment:
-    outerClothing: WGMeridianClothingSuitHazardvestPress
 
 - type: loadout
   id: WGMeridianLoadoutClothingSuitHeartSweater
