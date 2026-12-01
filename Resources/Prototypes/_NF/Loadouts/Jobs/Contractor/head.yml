@@ -107,6 +107,30 @@
     head: ClothingHeadHatHardhatYellow
 
 - type: loadout
+  id: ContractorClothingHeadHatHardhatBlue
+  price: 0 # Mono
+  equipment:
+    head: ClothingHeadHatHardhatBlue
+
+- type: loadout
+  id: ContractorClothingHeadHatHardhatRed
+  price: 0 # Mono
+  equipment:
+    head: ClothingHeadHatHardhatRed
+
+- type: loadout
+  id: ContractorClothingHeadHatHardhatOrange
+  price: 0 # Mono
+  equipment:
+    head: ClothingHeadHatHardhatOrange
+
+- type: loadout
+  id: ContractorClothingHeadHatHardhatWhite
+  price: 0 # Mono
+  equipment:
+    head: ClothingHeadHatHardhatWhite
+
+- type: loadout
   id: ContractorClothingHeadHatChef
   price: 0 # Mono
   equipment:

@@ -78,6 +78,8 @@
   - ContractorUniformScrubsColorPurple
   - ContractorClothingUniformJumpsuitParamedic
   - ContractorClothingUniformJumpskirtParamedic
+  - ContractorClothingUniformJumpsuitParamedicFormal
+  - ContractorClothingUniformJumpskirtParamedicFormal
   - ContractorClothingUniformJumpsuitVirology
   - ContractorClothingUniformJumpskirtVirology
   - ContractorClothingUniformJumpsuitChemistry
@@ -748,6 +750,10 @@
   - ContractorClothingHeadBandGrey
   - ContractorClothingHeadHatUshanka
   - ContractorClothingHeadHatHardhatYellow
+  - ContractorClothingHeadHatHardhatBlue
+  - ContractorClothingHeadHatHardhatRed
+  - ContractorClothingHeadHatHardhatOrange
+  - ContractorClothingHeadHatHardhatWhite
   - ContractorClothingHeadHatChef
   - ContractorClothingHeadHatCargosoft
   - ContractorClothingHeadBandBotany

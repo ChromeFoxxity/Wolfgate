@@ -462,7 +462,7 @@
   - type: Clothing
     sprite: Clothing/Uniforms/Jumpsuit/paramedic_formal.rsi
 
-  - type: entity
+- type: entity
   parent: ClothingUniformBase
   id: ClothingUniformJumpsuitParamedic
   name: paramedic jumpsuit

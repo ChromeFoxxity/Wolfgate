@@ -5255,12 +5255,6 @@
     outerClothing: WGMeridianClothingSuitToggleLabcoatNovaSurgicalGownHardlight
 
 - type: loadout
-  id: WGMeridianLoadoutClothingSuitToggleLabcoatParamedic
-  price: 0
-  equipment:
-    outerClothing: WGMeridianClothingSuitToggleLabcoatParamedic
-
-- type: loadout
   id: WGMeridianLoadoutClothingSuitToggleLabcoatParamedicDoctorTailcoat
   price: 0
   equipment:
@@ -7251,18 +7245,6 @@
   price: 0
   equipment:
     jumpsuit: WGMeridianClothingUnderRankMedicalChiefMedicalOfficerScrubs
-
-- type: loadout
-  id: WGMeridianLoadoutClothingUnderRankMedicalChiefMedicalOfficerTurtleneck
-  price: 0
-  equipment:
-    jumpsuit: WGMeridianClothingUnderRankMedicalChiefMedicalOfficerTurtleneck
-
-- type: loadout
-  id: WGMeridianLoadoutClothingUnderRankMedicalChiefMedicalOfficerTurtleneckSkirt
-  price: 0
-  equipment:
-    jumpsuit: WGMeridianClothingUnderRankMedicalChiefMedicalOfficerTurtleneckSkirt
 
 - type: loadout
   id: WGMeridianLoadoutClothingUnderRankMedicalCmoBunnysuit

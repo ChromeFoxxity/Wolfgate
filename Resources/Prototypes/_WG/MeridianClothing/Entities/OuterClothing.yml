@@ -7282,16 +7282,6 @@
 
 - type: entity
   parent: ClothingOuterStorageBase
-  id: WGMeridianClothingSuitToggleLabcoatParamedic
-  components:
-  - type: Sprite
-    sprite: _WG/MeridianClothing/OuterClothing/toggle_labcoat_paramedic.rsi
-    state: icon
-  - type: Clothing
-    sprite: _WG/MeridianClothing/OuterClothing/toggle_labcoat_paramedic.rsi
-
-- type: entity
-  parent: ClothingOuterStorageBase
   id: WGMeridianClothingSuitToggleLabcoatParamedicDoctorTailcoat
   components:
   - type: Sprite
