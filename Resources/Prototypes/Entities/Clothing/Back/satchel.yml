@@ -71,6 +71,15 @@
 
 - type: entity
   parent: ClothingBackpackSatchel
+  id: ClothingBackpackSatchelCMO
+  name: chief medical officer's satchel
+  description: A satchel with barely enough pockets to carry the chief medical officer's equipment.
+  components:
+  - type: Sprite
+    sprite: Clothing/Back/Satchels/cmo.rsi
+
+- type: entity
+  parent: ClothingBackpackSatchel
   id: ClothingBackpackSatchelChemistry
   name: chemistry satchel
   description: A sterile satchel with chemist colours.

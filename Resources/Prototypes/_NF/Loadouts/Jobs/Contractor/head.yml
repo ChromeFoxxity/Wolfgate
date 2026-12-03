@@ -1,8 +1,8 @@
 - type: loadout
-  id: ContractorClothingHeadHelmetEVALarge
+  id: ContractorClothingHeadHelmetEVA
   price: 0 # Mono
   equipment:
-    head: ClothingHeadHelmetEVALarge
+    head: ClothingHeadHelmetEVA
 
 - type: loadout
   id: ContractorClothingHeadBandBlack

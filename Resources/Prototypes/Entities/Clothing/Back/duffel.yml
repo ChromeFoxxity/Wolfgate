@@ -45,6 +45,15 @@
 
 - type: entity
   parent: NFClothingDuffel # Frontier: ClothingBackpackDuffelNFClothingDuffel
+  id: ClothingBackpackDuffelCMO
+  name: chief medical officer's duffel bag
+  description: A large duffel bag for handling the duties of the entire medical department at once.
+  components:
+  - type: Sprite
+    sprite: Clothing/Back/Duffels/cmo.rsi
+
+- type: entity
+  parent: NFClothingDuffel # Frontier: ClothingBackpackDuffelNFClothingDuffel
   id: ClothingBackpackDuffelCaptain
   name: captain's duffel bag
   description: A large duffel bag for holding extra captainly goods.
