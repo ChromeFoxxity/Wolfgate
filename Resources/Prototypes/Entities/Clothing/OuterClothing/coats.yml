@@ -245,7 +245,7 @@
 
 - type: entity
   parent: ClothingOuterStorageFoldableBase
-  id: ClothingOuterCoatRnd
+  id: ClothingOuterCoatLabRnd
   name: scientist lab coat
   description: A suit that protects against minor chemical spills. Has a purple stripe on the shoulder.
   components:
@@ -259,8 +259,8 @@
         Caustic: 0.75
 
 - type: entity
-  parent: [ClothingOuterStorageFoldableBaseOpened, ClothingOuterCoatRnd]
-  id: ClothingOuterCoatRndOpened
+  parent: [ClothingOuterStorageFoldableBaseOpened, ClothingOuterCoatLabRnd]
+  id: ClothingOuterCoatLabRndOpened
   name: scientist lab coat
 
 - type: entity
