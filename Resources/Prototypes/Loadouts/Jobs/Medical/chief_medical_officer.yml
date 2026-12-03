@@ -29,6 +29,11 @@
   equipment:
     jumpsuit: ClothingUniformJumpskirtCMOTurtle
 
+- type: loadout
+  id: ChiefMedicalOfficerScrubs
+  equipment:
+    jumpsuit: UniformScrubsColorCmo
+
 # Back
 - type: loadout
   id: ChiefMedicalOfficerBackpack
@@ -60,6 +65,11 @@
   id: CMOMedicalHeadMirror
   equipment:
     head: ClothingHeadMirror
+
+- type: loadout
+  id: ChiefMedicalOfficerSurgeryCap
+  equipment:
+    head: ClothingHeadHatSurgcapCmo
 
 # Neck
 - type: loadout

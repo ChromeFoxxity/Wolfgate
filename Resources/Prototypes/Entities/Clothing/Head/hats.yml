@@ -575,6 +575,34 @@
 
 - type: entity
   parent: ClothingHeadBase
+  id: ClothingHeadHatSurgcapBlack
+  name: black surgery cap
+  description: A black medical surgery cap to prevent the surgeon's hair from entering the insides of the patient!
+  components:
+  - type: Sprite
+    sprite: Clothing/Head/Hats/surgcap_black.rsi
+  - type: Clothing
+    sprite: Clothing/Head/Hats/surgcap_black.rsi
+  - type: Tag
+    tags:
+    - PetWearable
+
+- type: entity
+  parent: ClothingHeadBase
+  id: ClothingHeadHatSurgcapCmo
+  name: chief medical officer's surgery cap
+  description: The CMO's medical surgery cap to prevent their hair from entering the insides of the patient!
+  components:
+  - type: Sprite
+    sprite: Clothing/Head/Hats/surgcap_cmo.rsi
+  - type: Clothing
+    sprite: Clothing/Head/Hats/surgcap_cmo.rsi
+  - type: Tag
+    tags:
+    - PetWearable
+
+- type: entity
+  parent: ClothingHeadBase
   id: ClothingHeadHatTophat
   name: tophat
   description: A stylish black tophat.

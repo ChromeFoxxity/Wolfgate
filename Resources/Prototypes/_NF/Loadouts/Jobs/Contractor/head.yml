@@ -285,6 +285,15 @@
     head: ClothingHeadHatSurgcapPurple
 
 - type: loadout
+  id: ContractorClothingHeadHatSurgcapBlack
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: ContractorT1
+  price: 0 # Mono
+  equipment:
+    head: ClothingHeadHatSurgcapBlack
+
+- type: loadout
   id: ContractorClothingHeadHatFedoraGrey
   effects:
   - !type:GroupLoadoutEffect

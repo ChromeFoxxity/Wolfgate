@@ -810,6 +810,24 @@
   - Gauze
 
 - type: startingGear
+  id: VisitorScrubsBlack
+  equipment:
+    jumpsuit: UniformScrubsColorBlack
+    shoes: ClothingShoesColorRed
+    gloves: ClothingHandsGlovesLatex
+    head: ClothingHeadHatSurgcapBlack
+    id: VisitorPDA
+    belt: ClothingBeltMedicalFilled
+    back: ClothingBackpackSatchelMedical
+    ears: ClothingHeadsetMedical
+    eyes: ClothingEyesHudMedical
+    pocket1: RegenerativeMesh
+    pocket2: PillCanisterBicaridine
+  inhand:
+  - ScalpelAdvanced
+  - MedicatedSuture
+
+- type: startingGear
   id: VisitorScrubsPurple
   equipment:
     jumpsuit: UniformScrubsColorPurple

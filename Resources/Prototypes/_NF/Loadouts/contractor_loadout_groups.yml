@@ -76,6 +76,7 @@
   - ContractorUniformScrubsColorGreen
   - ContractorUniformScrubsColorBlue
   - ContractorUniformScrubsColorPurple
+  - ContractorUniformScrubsColorBlack
   - ContractorClothingUniformJumpsuitParamedic
   - ContractorClothingUniformJumpskirtParamedic
   - ContractorClothingUniformJumpsuitParamedicFormal
@@ -772,6 +773,7 @@
   - ContractorClothingHeadHatSurgcapGreen
   - ContractorClothingHeadHatSurgcapBlue
   - ContractorClothingHeadHatSurgcapPurple
+  - ContractorClothingHeadHatSurgcapBlack
   - ContractorClothingHeadHatFedoraGrey
   - ContractorClothingHeadHatFedoraBrown
   - WGLoadoutClothingHeadConductorCap #WOLFGATE: Adds colorable station rep cap for vagrants
@@ -834,11 +836,6 @@
   - WGMeridianLoadoutClothingHeadSoftYankeeRimless
   - WGMeridianLoadoutClothingHeadStandaloneHood
   - WGMeridianLoadoutClothingHeadUtilityBeekeeperHead
-  - WGMeridianLoadoutClothingHeadUtilitySurgerycap
-  - WGMeridianLoadoutClothingHeadUtilitySurgerycapBlack
-  - WGMeridianLoadoutClothingHeadUtilitySurgerycapCmo
-  - WGMeridianLoadoutClothingHeadUtilitySurgerycapGreen
-  - WGMeridianLoadoutClothingHeadUtilitySurgerycapPurple
   - WGMeridianLoadoutClothingHeadUtilityWeldingHat
   - WGMeridianLoadoutClothingHeadWaldo
   - WGMeridianLoadoutClothingHeadWig

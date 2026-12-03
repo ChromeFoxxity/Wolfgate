@@ -2519,36 +2519,6 @@
     head: WGMeridianClothingHeadUtilityHardhatReindeer
 
 - type: loadout
-  id: WGMeridianLoadoutClothingHeadUtilitySurgerycap
-  price: 0
-  equipment:
-    head: WGMeridianClothingHeadUtilitySurgerycap
-
-- type: loadout
-  id: WGMeridianLoadoutClothingHeadUtilitySurgerycapBlack
-  price: 0
-  equipment:
-    head: WGMeridianClothingHeadUtilitySurgerycapBlack
-
-- type: loadout
-  id: WGMeridianLoadoutClothingHeadUtilitySurgerycapCmo
-  price: 0
-  equipment:
-    head: WGMeridianClothingHeadUtilitySurgerycapCmo
-
-- type: loadout
-  id: WGMeridianLoadoutClothingHeadUtilitySurgerycapGreen
-  price: 0
-  equipment:
-    head: WGMeridianClothingHeadUtilitySurgerycapGreen
-
-- type: loadout
-  id: WGMeridianLoadoutClothingHeadUtilitySurgerycapPurple
-  price: 0
-  equipment:
-    head: WGMeridianClothingHeadUtilitySurgerycapPurple
-
-- type: loadout
   id: WGMeridianLoadoutClothingHeadUtilityWeldingHat
   price: 0
   equipment:
@@ -4895,12 +4865,6 @@
     outerClothing: WGMeridianClothingSuitToggleJacketTrenchcoat
 
 - type: loadout
-  id: WGMeridianLoadoutClothingSuitToggleLabcoat
-  price: 0
-  equipment:
-    outerClothing: WGMeridianClothingSuitToggleLabcoat
-
-- type: loadout
   id: WGMeridianLoadoutClothingSuitToggleLabcoatChemistDoctorTailcoat
   price: 0
   equipment:
@@ -4923,12 +4887,6 @@
   price: 0
   equipment:
     outerClothing: WGMeridianClothingSuitToggleLabcoatDoctorTailcoat
-
-- type: loadout
-  id: WGMeridianLoadoutClothingSuitToggleLabcoatGenetics
-  price: 0
-  equipment:
-    outerClothing: WGMeridianClothingSuitToggleLabcoatGenetics
 
 - type: loadout
   id: WGMeridianLoadoutClothingSuitToggleLabcoatGeneticsDoctorTailcoat
@@ -6977,12 +6935,6 @@
     jumpsuit: WGMeridianClothingUnderRankMedicalChemistNovaFormalSkirt
 
 - type: loadout
-  id: WGMeridianLoadoutClothingUnderRankMedicalChiefMedicalOfficerScrubs
-  price: 0
-  equipment:
-    jumpsuit: WGMeridianClothingUnderRankMedicalChiefMedicalOfficerScrubs
-
-- type: loadout
   id: WGMeridianLoadoutClothingUnderRankMedicalCmoBunnysuit
   price: 0
   equipment:
@@ -7041,24 +6993,6 @@
   price: 0
   equipment:
     jumpsuit: WGMeridianClothingUnderRankMedicalPathologistBunnysuit
-
-- type: loadout
-  id: WGMeridianLoadoutClothingUnderRankMedicalScrubsBlue
-  price: 0
-  equipment:
-    jumpsuit: WGMeridianClothingUnderRankMedicalScrubsBlue
-
-- type: loadout
-  id: WGMeridianLoadoutClothingUnderRankMedicalScrubsCoroner
-  price: 0
-  equipment:
-    jumpsuit: WGMeridianClothingUnderRankMedicalScrubsCoroner
-
-- type: loadout
-  id: WGMeridianLoadoutClothingUnderRankMedicalScrubsGreen
-  price: 0
-  equipment:
-    jumpsuit: WGMeridianClothingUnderRankMedicalScrubsGreen
 
 - type: loadout
   id: WGMeridianLoadoutClothingUnderRankMedicalScrubsNova

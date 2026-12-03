@@ -6623,16 +6623,6 @@
 
 - type: entity
   parent: ClothingOuterStorageBase
-  id: WGMeridianClothingSuitToggleLabcoat
-  components:
-  - type: Sprite
-    sprite: _WG/MeridianClothing/OuterClothing/toggle_labcoat.rsi
-    state: icon
-  - type: Clothing
-    sprite: _WG/MeridianClothing/OuterClothing/toggle_labcoat.rsi
-
-- type: entity
-  parent: ClothingOuterStorageBase
   id: WGMeridianClothingSuitToggleLabcoatChemistDoctorTailcoat
   components:
   - type: Sprite
@@ -6670,44 +6660,6 @@
     state: icon
   - type: Clothing
     sprite: _WG/MeridianClothing/OuterClothing/toggle_labcoat_doctor_tailcoat.rsi
-
-- type: entity
-  parent: ClothingOuterStorageBase
-  id: WGMeridianClothingSuitToggleLabcoatGenetics
-  components:
-  - type: Sprite
-    sprite: _WG/MeridianClothing/OuterClothing/toggle_labcoat_genetics.rsi
-    layers:
-    - state: icon-1-c1
-      color: "#EEEEEE"
-    - state: icon-2-c2
-      color: "#4A77A1"
-    - state: icon-3-c3
-      color: "#4A77A1"
-  - type: Clothing
-    sprite: _WG/MeridianClothing/OuterClothing/toggle_labcoat_genetics.rsi
-    clothingVisuals:
-      outerClothing:
-      - state: equipped-OUTERCLOTHING-1-c1
-        color: "#EEEEEE"
-      - state: equipped-OUTERCLOTHING-2-c2
-        color: "#4A77A1"
-      - state: equipped-OUTERCLOTHING-3-c3
-        color: "#4A77A1"
-      - state: equipped-OUTERCLOTHING-4-c4
-        color: "#7095C2"
-  - type: Item
-    inhandVisuals:
-      left:
-      - state: inhand-left-1
-      right:
-      - state: inhand-right-1
-  - type: WGGags
-    colors:
-    - "#EEEEEE"
-    - "#4A77A1"
-    - "#4A77A1"
-    - "#7095C2"
 
 - type: entity
   parent: ClothingOuterStorageBase

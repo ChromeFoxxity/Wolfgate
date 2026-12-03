@@ -537,6 +537,15 @@
     jumpsuit: UniformScrubsColorPurple
 
 - type: loadout
+  id: ContractorUniformScrubsColorBlack
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: ContractorT1
+  price: 0 # Mono
+  equipment:
+    jumpsuit: UniformScrubsColorBlack
+
+- type: loadout
   id: ContractorClothingUniformJumpsuitParamedicFormal
   effects:
   - !type:GroupLoadoutEffect

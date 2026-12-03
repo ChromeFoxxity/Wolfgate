@@ -598,6 +598,15 @@
     eyes: ClothingEyesHudMedical
 
 - type: startingGear
+  id: NFVisitorScrubsBlack
+  equipment:
+    jumpsuit: UniformScrubsColorBlack
+    shoes: ClothingShoesColorBlack
+    gloves: ClothingHandsGlovesLatex
+    head: ClothingHeadHatSurgcapBlack
+    eyes: ClothingEyesHudMedical
+
+- type: startingGear
   id: NFVisitorScrubsPurple
   equipment:
     jumpsuit: UniformScrubsColorPurple
