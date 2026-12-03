@@ -76483,38 +76483,6 @@ entities:
       pos: 16.042,34.74635
     - type: Physics
       canCollide: False
-- proto: WGMeridianClothingSuitHoodedWintercoatNovaChristmas
-  entities:
-  - uid: 7355
-    components:
-    - type: Transform
-      parent: 1
-      pos: 4.697513,22.68821
-    - type: Physics
-      canCollide: False
-  - uid: 8167
-    components:
-    - type: Transform
-      parent: 1
-      pos: 4.3016796,23.104876
-    - type: Physics
-      canCollide: False
-- proto: WGMeridianClothingSuitHoodedWintercoatNovaChristmasGreen
-  entities:
-  - uid: 3210
-    components:
-    - type: Transform
-      parent: 1
-      pos: 4.697513,23.084042
-    - type: Physics
-      canCollide: False
-  - uid: 7460
-    components:
-    - type: Transform
-      parent: 1
-      pos: 4.2391796,22.636126
-    - type: Physics
-      canCollide: False
 - proto: WGMinigameDealer
   entities:
   - uid: 7977
