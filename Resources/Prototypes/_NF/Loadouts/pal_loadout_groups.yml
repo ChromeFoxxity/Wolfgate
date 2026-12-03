@@ -286,6 +286,9 @@
   - WGMeridianLoadoutClothingUnderTachawaiianPurple
   - WGMeridianLoadoutClothingUnderTexas
   # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssSuit
+  # WOLFGATE END
   fallbacks:
   - PalClothingUniformJumpsuitPublicAffairsLiaison
   - PalClothingUniformJumpskirtPublicAffairsLiaison
@@ -334,6 +337,9 @@
   - WGMeridianLoadoutClothingGlovesTacklerRocket
   - WGMeridianLoadoutClothingGlovesTheSleepingCarp
   - WGMeridianLoadoutClothingGlovesTinkerer
+  # WOLFGATE END
+  # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
+  - WGLoadoutMoyoAbyssGloves
   # WOLFGATE END
   fallbacks:
   - PalClothingHandsGlovesHop
