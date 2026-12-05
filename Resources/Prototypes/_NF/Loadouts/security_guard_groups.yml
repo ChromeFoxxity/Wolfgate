@@ -27,16 +27,6 @@
   - MonoSecurityGuardCowboy
 
 - type: loadoutGroup
-  id: SecurityGuardJumpsuit
-  name: loadout-group-contractor-jumpsuit
-  loadouts:
-  - SecurityGuardJumpsuit
-  - SecurityGuardJumpskirt
-  fallbacks:
-  - SecurityGuardJumpsuit
-  - SecurityGuardJumpskirt
-
-- type: loadoutGroup
   id: SecurityGuardBackpack
   name: loadout-group-contractor-backpack
   loadouts:

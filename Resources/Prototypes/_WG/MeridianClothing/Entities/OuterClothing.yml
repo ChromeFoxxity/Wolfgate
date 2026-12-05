@@ -4002,6 +4002,32 @@
     sprite: _WG/MeridianClothing/OuterClothing/hooded_shork_costume.rsi
 
 - type: entity
+  parent: ClothingOuterWinterCoat
+  id: WGMeridianClothingSuitHoodedWintercoatNovaChristmas
+  components:
+  - type: Sprite
+    sprite: _WG/MeridianClothing/OuterClothing/hooded_wintercoat_nova_christmas.rsi
+    state: icon
+  - type: Clothing
+    sprite: _WG/MeridianClothing/OuterClothing/hooded_wintercoat_nova_christmas.rsi
+  - type: TemperatureProtection
+    heatingCoefficient: 1
+    coolingCoefficient: 0.1
+
+- type: entity
+  parent: ClothingOuterWinterCoat
+  id: WGMeridianClothingSuitHoodedWintercoatNovaChristmasGreen
+  components:
+  - type: Sprite
+    sprite: _WG/MeridianClothing/OuterClothing/hooded_wintercoat_nova_christmas_green.rsi
+    state: icon
+  - type: Clothing
+    sprite: _WG/MeridianClothing/OuterClothing/hooded_wintercoat_nova_christmas_green.rsi
+  - type: TemperatureProtection
+    heatingCoefficient: 1
+    coolingCoefficient: 0.1
+
+- type: entity
   parent: ClothingOuterStorageBase
   id: WGMeridianClothingSuitJacketBlazer
   components:
