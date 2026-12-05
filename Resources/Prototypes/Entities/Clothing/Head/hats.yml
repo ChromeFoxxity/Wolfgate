@@ -80,6 +80,120 @@
 
 - type: entity
   parent: ClothingHeadBase
+  id: ClothingHeadHatBeretJudge
+  name: judge beret
+  description: A stylish clothing option for Caelestinus Central security staff.
+  components:
+  - type: Sprite
+    sprite: Clothing/Head/Hats/beret_judge.rsi
+  - type: Clothing
+    sprite: Clothing/Head/Hats/beret_judge.rsi
+  - type: Tag
+    tags:
+    - ClothMade
+    - HamsterWearable
+    - WhitelistChameleon
+    - PetWearable
+
+- type: entity
+  parent: ClothingHeadBase
+  id: ClothingHeadHatJudgeCap
+  name: judge cap
+  description: A formal police-like cap for Caelestinus Central security staff with a taste for style.
+  components:
+  - type: Sprite
+    sprite: Clothing/Head/Hats/judgecap.rsi
+  - type: Clothing
+    sprite: Clothing/Head/Hats/judgecap.rsi
+  - type: Tag
+    tags:
+    - ClothMade
+    - WhitelistChameleon
+    - PetWearable
+
+- type: entity
+  parent: ClothingHeadBase
+  id: ClothingHeadHatJudgeGarrison
+  name: judge garrison cap
+  description: A dutiful garrison cap for Caelestinus Central security staff with a taste for militarization.
+  components:
+  - type: Sprite
+    sprite: Clothing/Head/Hats/judgegarrison.rsi
+  - type: Clothing
+    sprite: Clothing/Head/Hats/judgegarrison.rsi
+  - type: Tag
+    tags:
+    - ClothMade
+    - WhitelistChameleon
+    - PetWearable
+
+- type: entity
+  parent: ClothingHeadBase
+  id: ClothingHeadHatJudgeCampaign
+  name: judge campaign hat
+  description: A dutiful campaign hat for Caelestinus Central security staff with a taste for militarization and parade.
+  components:
+  - type: Sprite
+    sprite: Clothing/Head/Hats/judgedrill.rsi
+  - type: Clothing
+    sprite: Clothing/Head/Hats/judgedrill.rsi
+  - type: Tag
+    tags:
+    - ClothMade
+    - WhitelistChameleon
+    - PetWearable
+
+- type: entity
+  parent: ClothingHeadBase
+  id: ClothingHeadHatJudgeCowboy
+  name: judge cowboy hat
+  description: A western old style cowboy hat for Caelestinus Central security staff with a taste for a western lifestyle.
+  components:
+  - type: Sprite
+    sprite: Clothing/Head/Hats/judgecowboy.rsi
+  - type: Clothing
+    sprite: Clothing/Head/Hats/judgecowboy.rsi
+  - type: Tag
+    tags:
+    - ClothMade
+    - WhitelistChameleon
+    - PetWearable
+
+- type: entity
+  parent: ClothingHeadBase
+  id: ClothingHeadHatOverseerCap
+  name: overseer's cap
+  description: A formal peaked cap for a Caelestinus Central overseer with a taste for dictatorship.
+  components:
+  - type: Sprite
+    sprite: Clothing/Head/Hats/overseercap.rsi
+  - type: Clothing
+    sprite: Clothing/Head/Hats/overseercap.rsi
+  - type: Tag
+    tags:
+    - ClothMade
+    - WhitelistChameleon
+    - PetWearable
+
+- type: entity
+  parent: ClothingHeadBase
+  id: ClothingHeadHatBeretOverseer
+  name: overseer's beret
+  description: A stylish and regal clothing option for the Caelestinus Central's Overseer.
+  components:
+  - type: Sprite
+    sprite: Clothing/Head/Hats/beret_overseer.rsi
+  - type: Clothing
+    sprite: Clothing/Head/Hats/beret_overseer.rsi
+  - type: Tag
+    tags:
+    - ClothMade
+    - HamsterWearable
+    - WhitelistChameleon
+    - PetWearable
+
+- type: entity
+  parent: ClothingHeadBase
   id: ClothingHeadHatSecurityTrooper
   name: trooper hat
   description: A campaign hat for the TSF Troopers.

@@ -1193,3 +1193,21 @@
         color: "#ffffff"
       - state: clasp-inhand-right
         color: "#776756"
+
+- type: entity
+  parent: ClothingBackpackMessenger
+  id: ClothingBackpackMessengerJudge
+  name: judge messenger bag
+  description: A robust messenger bag for waging war against criminals.
+  components:
+  - type: Sprite
+    sprite: _NF/Clothing/Back/Messenger/judge.rsi
+
+- type: entity
+  parent: ClothingBackpackMessenger
+  id: ClothingBackpackMessengerOverseer
+  name: overseer's messenger bag
+  description: A expensive-looking messenger bag worn by the Caelestinus Central's Overseer. It is made of high-quality materials and is designed to be both stylish and functional.
+  components:
+  - type: Sprite
+    sprite: _NF/Clothing/Back/Messenger/overseer.rsi

@@ -101,6 +101,17 @@
     sprite: Clothing/OuterClothing/Coats/hos_trenchcoat.rsi
 
 - type: entity
+  parent: [ClothingOuterArmorHoS, ClothingOuterStorageBase, BaseCommandContraband]
+  id: ClothingOuterCoatOverseer
+  name: overseer's coat
+  description: A prestigious overcoat reserved for Caelestinus Central's Overseer. Its dark tailored design is adorned with golden shoulder stripes denoting supreme authority.
+  components:
+  - type: Sprite
+    sprite: Clothing/OuterClothing/Coats/overseer_coat.rsi
+  - type: Clothing
+    sprite: Clothing/OuterClothing/Coats/overseer_coat.rsi
+
+- type: entity
   parent: ClothingOuterStorageToggleableBase
   id: ClothingOuterCoatJensen
   name: jensen coat
