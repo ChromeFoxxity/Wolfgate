@@ -422,8 +422,6 @@
   - WGMeridianLoadoutClothingSuitFallsparka
   - WGMeridianLoadoutClothingSuitFlakjack
   - WGMeridianLoadoutClothingSuitFrenchtrench
-  - WGMeridianLoadoutClothingSuitHazardvest
-  - WGMeridianLoadoutClothingSuitHazardvestPress
   - WGMeridianLoadoutClothingSuitHeartSweater
   - WGMeridianLoadoutClothingSuitHoodedBeeCostume
   - WGMeridianLoadoutClothingSuitHoodedEtherealRaincoat
@@ -432,17 +430,6 @@
   - WGMeridianLoadoutClothingSuitHoodedLeather
   - WGMeridianLoadoutClothingSuitHoodedSharkCostume
   - WGMeridianLoadoutClothingSuitHoodedShorkCostume
-  - WGMeridianLoadoutClothingSuitHoodedWintercoatCustom
-  - WGMeridianLoadoutClothingSuitHoodedWintercoatEva
-  - WGMeridianLoadoutClothingSuitHoodedWintercoatMedicalCoroner
-  - WGMeridianLoadoutClothingSuitHoodedWintercoatNova
-  - WGMeridianLoadoutClothingSuitHoodedWintercoatNovaChristmas
-  - WGMeridianLoadoutClothingSuitHoodedWintercoatNovaChristmasGreen
-  - WGMeridianLoadoutClothingSuitHoodedWintercoatNovaNarsie
-  - WGMeridianLoadoutClothingSuitHoodedWintercoatNovaRatvar
-  - WGMeridianLoadoutClothingSuitHoodedWintercoatPullover
-  - WGMeridianLoadoutClothingSuitHoodedWintercoatZipup
-  - WGMeridianLoadoutClothingSuitJacketBlazer
   - WGMeridianLoadoutClothingSuitJacketBomber
   - WGMeridianLoadoutClothingSuitJacketCapjacket
   - WGMeridianLoadoutClothingSuitJacketCroptop
@@ -506,7 +493,6 @@
   - WGMeridianLoadoutClothingSuitToggleJacketNovaHoodieTrimAlt
   - WGMeridianLoadoutClothingSuitToggleJacketSweater
   - WGMeridianLoadoutClothingSuitToggleJacketTrenchcoat
-  - WGMeridianLoadoutClothingSuitToggleLabcoat
   - WGMeridianLoadoutClothingSuitToggleLabcoatCmoDoctorTailcoat
   - WGMeridianLoadoutClothingSuitToggleLabcoatCoronerDoctorTailcoat
   - WGMeridianLoadoutClothingSuitToggleLabcoatDoctorTailcoat
@@ -518,7 +504,6 @@
   - WGMeridianLoadoutClothingSuitToggleLabcoatNovaLalunevest
   - WGMeridianLoadoutClothingSuitToggleLabcoatNovaSurgicalGown
   - WGMeridianLoadoutClothingSuitToggleLabcoatNovaSurgicalGownHardlight
-  - WGMeridianLoadoutClothingSuitToggleLabcoatParamedic
   - WGMeridianLoadoutClothingSuitToggleLabcoatParamedicDoctorTailcoat
   - WGMeridianLoadoutClothingSuitToggleLabcoatResearchDirector
   - WGMeridianLoadoutClothingSuitToggleLabcoatResearchDirectorTailcoat
@@ -813,7 +798,6 @@
   - WGMeridianLoadoutClothingHeadHairTieScrunchie
   - WGMeridianLoadoutClothingHeadHatsBowler
   - WGMeridianLoadoutClothingHeadHatsFlakhelm
-  - WGMeridianLoadoutClothingHeadHatsIntern
   - WGMeridianLoadoutClothingHeadHatsTophatBalloon
   - WGMeridianLoadoutClothingHeadHenchmenHat
   - WGMeridianLoadoutClothingHeadHoodedBeeHood
@@ -1135,7 +1119,6 @@
   - WGMeridianLoadoutClothingNeckBeads
   - WGMeridianLoadoutClothingNeckBowtieGreen
   - WGMeridianLoadoutClothingNeckBowtieRainbow
-  - WGMeridianLoadoutClothingNeckCloak
   - WGMeridianLoadoutClothingNeckCloakAdmiral
   - WGMeridianLoadoutClothingNeckCloakColonial
   - WGMeridianLoadoutClothingNeckCloakColonialHcPolice

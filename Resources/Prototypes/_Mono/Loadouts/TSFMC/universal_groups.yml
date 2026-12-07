@@ -156,7 +156,6 @@
   - WGRMCLoadoutBootsGrey
   - WGRMCLoadoutBootsJungle
   - WGRMCLoadoutBootsUrban
-  - WGRMCLoadoutBootsJackboots
   - WGRMCLoadoutBootsSwat
   # WOLFGATE END
   fallbacks:

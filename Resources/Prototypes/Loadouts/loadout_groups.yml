@@ -230,7 +230,6 @@
   minLimit: 0
   loadouts:
   - CaptainCloak
-  - CaptainCloakFormal
   - CaptainMantle
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
   - WGMeridianLoadoutClothingNeckPauldronCaptain
@@ -697,7 +696,6 @@
   - WGMeridianLoadoutClothingNeckBeads
   - WGMeridianLoadoutClothingNeckBowtieGreen
   - WGMeridianLoadoutClothingNeckBowtieRainbow
-  - WGMeridianLoadoutClothingNeckCloak
   - WGMeridianLoadoutClothingNeckCloakAdmiral
   - WGMeridianLoadoutClothingNeckCloakFleetAdmiral
   - WGMeridianLoadoutClothingNeckCloakHeraldCloak
@@ -783,8 +781,6 @@
   - WGMeridianLoadoutClothingSuitFallsparka
   - WGMeridianLoadoutClothingSuitFlakjack
   - WGMeridianLoadoutClothingSuitFrenchtrench
-  - WGMeridianLoadoutClothingSuitHazardvest
-  - WGMeridianLoadoutClothingSuitHazardvestPress
   - WGMeridianLoadoutClothingSuitHeartSweater
   - WGMeridianLoadoutClothingSuitHoodedBeeCostume
   - WGMeridianLoadoutClothingSuitHoodedEtherealRaincoat
@@ -793,15 +789,6 @@
   - WGMeridianLoadoutClothingSuitHoodedLeather
   - WGMeridianLoadoutClothingSuitHoodedSharkCostume
   - WGMeridianLoadoutClothingSuitHoodedShorkCostume
-  - WGMeridianLoadoutClothingSuitHoodedWintercoatCustom
-  - WGMeridianLoadoutClothingSuitHoodedWintercoatEva
-  - WGMeridianLoadoutClothingSuitHoodedWintercoatNova
-  - WGMeridianLoadoutClothingSuitHoodedWintercoatNovaChristmas
-  - WGMeridianLoadoutClothingSuitHoodedWintercoatNovaChristmasGreen
-  - WGMeridianLoadoutClothingSuitHoodedWintercoatNovaNarsie
-  - WGMeridianLoadoutClothingSuitHoodedWintercoatNovaRatvar
-  - WGMeridianLoadoutClothingSuitHoodedWintercoatPullover
-  - WGMeridianLoadoutClothingSuitHoodedWintercoatZipup
   - WGMeridianLoadoutClothingSuitJacketBlazer
   - WGMeridianLoadoutClothingSuitJacketBomber
   - WGMeridianLoadoutClothingSuitJacketCapjacket
@@ -993,9 +980,6 @@
   - BartenderVest
   - BartenderApron
   - BartenderWintercoat
-  # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
-  - WGMeridianLoadoutClothingSuitHoodedWintercoatNovaBartender
-  # WOLFGATE END
   # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
   - WGLoadoutMoyoAbyssFormal
   - WGLoadoutMoyoAbyssScoutArmour
@@ -1251,7 +1235,6 @@
   loadouts:
   - JanitorWintercoat
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
-  - WGMeridianLoadoutClothingSuitHoodedWintercoatJanitor
   - WGMeridianLoadoutClothingSuitJacketTailcoatJanitor
   # WOLFGATE END
   # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
@@ -1663,8 +1646,6 @@
   - WGMeridianLoadoutClothingSuitFallsparka
   - WGMeridianLoadoutClothingSuitFlakjack
   - WGMeridianLoadoutClothingSuitFrenchtrench
-  - WGMeridianLoadoutClothingSuitHazardvest
-  - WGMeridianLoadoutClothingSuitHazardvestPress
   - WGMeridianLoadoutClothingSuitHeartSweater
   - WGMeridianLoadoutClothingSuitHoodedBeeCostume
   - WGMeridianLoadoutClothingSuitHoodedEtherealRaincoat
@@ -1673,15 +1654,6 @@
   - WGMeridianLoadoutClothingSuitHoodedLeather
   - WGMeridianLoadoutClothingSuitHoodedSharkCostume
   - WGMeridianLoadoutClothingSuitHoodedShorkCostume
-  - WGMeridianLoadoutClothingSuitHoodedWintercoatCustom
-  - WGMeridianLoadoutClothingSuitHoodedWintercoatEva
-  - WGMeridianLoadoutClothingSuitHoodedWintercoatNova
-  - WGMeridianLoadoutClothingSuitHoodedWintercoatNovaChristmas
-  - WGMeridianLoadoutClothingSuitHoodedWintercoatNovaChristmasGreen
-  - WGMeridianLoadoutClothingSuitHoodedWintercoatNovaNarsie
-  - WGMeridianLoadoutClothingSuitHoodedWintercoatNovaRatvar
-  - WGMeridianLoadoutClothingSuitHoodedWintercoatPullover
-  - WGMeridianLoadoutClothingSuitHoodedWintercoatZipup
   - WGMeridianLoadoutClothingSuitJacketBlazer
   - WGMeridianLoadoutClothingSuitJacketBomber
   - WGMeridianLoadoutClothingSuitJacketCapjacket
@@ -1868,7 +1840,6 @@
   - QuartermasterMantle
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
   - WGMeridianLoadoutClothingAccessoryArmbandCargo
-  - WGMeridianLoadoutClothingNeckMantleQm
   - WGMeridianLoadoutClothingNeckTieBunnytieBitrunner
   - WGMeridianLoadoutClothingNeckTieBunnytieCargo
   - WGMeridianLoadoutClothingNeckTieBunnytieMiner
@@ -2084,9 +2055,7 @@
   minLimit: 0
   loadouts:
   - ChiefEngineerCloak
-  - ChiefEngineerCloakGreen # WOLFGATE(Resprites): GoobStation cloak resprite added the green variant
   - ChiefEngineerMantle
-  - ChiefEngineerMantleOrange # WOLFGATE(Resprites): GoobStation mantle resprite added the orange variant
   - WGChiefEngineerEnsembleWhite # WOLFGATE(Resprites): GoobStation ensemble
   - WGChiefEngineerEnsembleGreen # WOLFGATE(Resprites): GoobStation ensemble
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
@@ -2587,7 +2556,6 @@
   - WGMeridianLoadoutClothingNeckTieBunnytieBrigPhys
   - WGMeridianLoadoutClothingNeckTieBunnytieSecurity
   - WGMeridianLoadoutClothingNeckTieBunnytieSecurityAssistant
-  - WGMeridianLoadoutClothingNeckMantleHosmantle
   - WGMeridianLoadoutClothingNeckPauldron
   - ContractorClothingNeckCloakSanabi
   - ContractorClothingNeckIFFRed
@@ -2999,10 +2967,8 @@
   - ChiefMedicalOfficerWintercoat
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
   - WGMeridianLoadoutClothingSuitApronSurgical
-  - WGMeridianLoadoutClothingSuitHoodedWintercoatMedicalCoroner
   - WGMeridianLoadoutClothingSuitJacketFrontierColonistMedical
   - WGMeridianLoadoutClothingSuitJacketTailcoatPsychologist
-  - WGMeridianLoadoutClothingSuitToggleLabcoat
   - WGMeridianLoadoutClothingSuitToggleLabcoatCmoDoctorTailcoat
   - WGMeridianLoadoutClothingSuitToggleLabcoatCoronerDoctorTailcoat
   - WGMeridianLoadoutClothingSuitToggleLabcoatDoctorTailcoat
@@ -3014,7 +2980,6 @@
   - WGMeridianLoadoutClothingSuitToggleLabcoatNovaLalunevest
   - WGMeridianLoadoutClothingSuitToggleLabcoatNovaSurgicalGown
   - WGMeridianLoadoutClothingSuitToggleLabcoatNovaSurgicalGownHardlight
-  - WGMeridianLoadoutClothingSuitToggleLabcoatParamedic
   - WGMeridianLoadoutClothingSuitToggleLabcoatParamedicDoctorTailcoat
   # WOLFGATE END
   # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
@@ -3113,10 +3078,8 @@
   - SeniorPhysicianLabCoat
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
   - WGMeridianLoadoutClothingSuitApronSurgical
-  - WGMeridianLoadoutClothingSuitHoodedWintercoatMedicalCoroner
   - WGMeridianLoadoutClothingSuitJacketFrontierColonistMedical
   - WGMeridianLoadoutClothingSuitJacketTailcoatPsychologist
-  - WGMeridianLoadoutClothingSuitToggleLabcoat
   - WGMeridianLoadoutClothingSuitToggleLabcoatCmoDoctorTailcoat
   - WGMeridianLoadoutClothingSuitToggleLabcoatCoronerDoctorTailcoat
   - WGMeridianLoadoutClothingSuitToggleLabcoatDoctorTailcoat
@@ -3128,7 +3091,6 @@
   - WGMeridianLoadoutClothingSuitToggleLabcoatNovaLalunevest
   - WGMeridianLoadoutClothingSuitToggleLabcoatNovaSurgicalGown
   - WGMeridianLoadoutClothingSuitToggleLabcoatNovaSurgicalGownHardlight
-  - WGMeridianLoadoutClothingSuitToggleLabcoatParamedic
   - WGMeridianLoadoutClothingSuitToggleLabcoatParamedicDoctorTailcoat
   # WOLFGATE END
   # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
@@ -3247,10 +3209,8 @@
   - ChemistWintercoat
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
   - WGMeridianLoadoutClothingSuitApronSurgical
-  - WGMeridianLoadoutClothingSuitHoodedWintercoatMedicalCoroner
   - WGMeridianLoadoutClothingSuitJacketFrontierColonistMedical
   - WGMeridianLoadoutClothingSuitJacketTailcoatPsychologist
-  - WGMeridianLoadoutClothingSuitToggleLabcoat
   - WGMeridianLoadoutClothingSuitToggleLabcoatChemistDoctorTailcoat
   - WGMeridianLoadoutClothingSuitToggleLabcoatCoronerDoctorTailcoat
   - WGMeridianLoadoutClothingSuitToggleLabcoatDoctorTailcoat
@@ -3262,7 +3222,6 @@
   - WGMeridianLoadoutClothingSuitToggleLabcoatNovaLalunevest
   - WGMeridianLoadoutClothingSuitToggleLabcoatNovaSurgicalGown
   - WGMeridianLoadoutClothingSuitToggleLabcoatNovaSurgicalGownHardlight
-  - WGMeridianLoadoutClothingSuitToggleLabcoatParamedic
   - WGMeridianLoadoutClothingSuitToggleLabcoatParamedicDoctorTailcoat
   # WOLFGATE END
   # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
@@ -3331,10 +3290,8 @@
   - ParamedicWintercoat
   # WOLFGATE(MeridianClothing) START: Meridian Rift clothing, written by Tools/_WG/MeridianClothing/port.py
   - WGMeridianLoadoutClothingSuitApronSurgical
-  - WGMeridianLoadoutClothingSuitHoodedWintercoatMedicalCoroner
   - WGMeridianLoadoutClothingSuitJacketFrontierColonistMedical
   - WGMeridianLoadoutClothingSuitJacketTailcoatPsychologist
-  - WGMeridianLoadoutClothingSuitToggleLabcoat
   - WGMeridianLoadoutClothingSuitToggleLabcoatCoronerDoctorTailcoat
   - WGMeridianLoadoutClothingSuitToggleLabcoatDoctorTailcoat
   - WGMeridianLoadoutClothingSuitToggleLabcoatMad
@@ -3345,7 +3302,6 @@
   - WGMeridianLoadoutClothingSuitToggleLabcoatNovaLalunevest
   - WGMeridianLoadoutClothingSuitToggleLabcoatNovaSurgicalGown
   - WGMeridianLoadoutClothingSuitToggleLabcoatNovaSurgicalGownHardlight
-  - WGMeridianLoadoutClothingSuitToggleLabcoatParamedic
   - WGMeridianLoadoutClothingSuitToggleLabcoatParamedicDoctorTailcoat
   # WOLFGATE END
   # WOLFGATE(Moyo) START: the Moyo wardrobe, Moyo only
