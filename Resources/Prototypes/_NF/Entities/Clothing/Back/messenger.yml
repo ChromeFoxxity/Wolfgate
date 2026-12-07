@@ -816,7 +816,7 @@
 
 ## Security
 - type: entity
-  parent: ClothingBackpackMessengerContractor
+  parent: ClothingBackpackMessenger
   id: ClothingBackpackMessengerSecurity
   name: security messenger bag
   description: A robust messenger bag for security related needs.
@@ -826,7 +826,7 @@
 
 ## Tactical
 - type: entity
-  parent: ClothingBackpackMessengerContractor
+  parent: ClothingBackpackMessenger
   id: ClothingBackpackMessengerTactical
   name: tactical messenger bag
   description: A robust messenger bag for tactical related needs.
