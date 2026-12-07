@@ -34,8 +34,12 @@
   - SecurityGuardSatchel
   - SecurityGuardDuffel
   - SecurityGuardMessenger
+  - TacticalBackpack
+  - TacticalSatchel
+  - TacticalDuffel
+  - TacticalMessenger
   fallbacks:
-  - SecurityGuardBackpack
+  - TacticalBackpack
 
 - type: loadoutGroup
   id: SecurityGuardOuterClothing

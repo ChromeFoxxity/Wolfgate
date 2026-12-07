@@ -117,11 +117,20 @@
 - type: entity
   parent: ClothingBackpackSatchel
   id: ClothingBackpackSatchelSecurity
-  name: tactical satchel # Mono
+  name: security satchel
   description: A robust satchel for security related needs.
   components:
   - type: Sprite
     sprite: Clothing/Back/Satchels/security.rsi
+
+- type: entity
+  parent: ClothingBackpackSatchel
+  id: ClothingBackpackSatchelTactical
+  name: tactical satchel # Mono
+  description: A tactical satchel for tactical needs.
+  components:
+  - type: Sprite
+    sprite: Clothing/Back/Satchels/tactical.rsi
 
 - type: entity
   parent: ClothingBackpackSatchel

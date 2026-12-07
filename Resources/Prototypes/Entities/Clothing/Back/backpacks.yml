@@ -82,11 +82,20 @@
 - type: entity
   parent: NFClothingBackpack
   id: ClothingBackpackSecurity
-  name: tactical backpack # Mono
+  name: security backpack
   description: It's a very robust backpack.
   components:
   - type: Sprite
     sprite: Clothing/Back/Backpacks/security.rsi
+
+- type: entity
+  parent: NFClothingBackpack
+  id: ClothingBackpackTactical
+  name: tactical backpack
+  description: It's a very tactical backpack.
+  components:
+  - type: Sprite
+    sprite: Clothing/Back/Backpacks/tactical.rsi
 
 - type: entity
   parent: NFClothingBackpack

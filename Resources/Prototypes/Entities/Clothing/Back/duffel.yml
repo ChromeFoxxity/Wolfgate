@@ -76,11 +76,20 @@
 - type: entity
   parent: NFClothingDuffel
   id: ClothingBackpackDuffelSecurity
-  name: tactical duffel bag # Mono
+  name: security duffel bag
   description: A large duffel bag for holding extra security related goods.
   components:
     - type: Sprite
       sprite: Clothing/Back/Duffels/security.rsi
+
+- type: entity
+  parent: NFClothingDuffel
+  id: ClothingBackpackDuffelTactical
+  name: tactical duffel bag
+  description: A large duffel bag for holding extra tactical related goods.
+  components:
+    - type: Sprite
+      sprite: Clothing/Back/Duffels/tactical.rsi
 
 - type: entity
   parent: NFClothingDuffel
