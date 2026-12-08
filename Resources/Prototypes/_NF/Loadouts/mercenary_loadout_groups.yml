@@ -188,9 +188,6 @@
   - MercenaryClothingBackpackDuffelMercenary
   - MercenaryClothingBackpackSatchelMercenary
   - MercenaryClothingBackpackMessengerMercenary
-  - SecurityBackpack
-  - SecuritySatchel
-  - SecurityDuffel
   subgroups:
   - MonoMercenaryBackpack # Mono
   # - MonoUSSPBackpack # Mono

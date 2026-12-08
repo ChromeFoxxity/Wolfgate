@@ -277,6 +277,14 @@
   - ContractorClothingBackpackDuffelCaptain
   - ContractorClothingBackpackSatchelCaptain
   - ContractorClothingBackpackMessengerCaptain
+  - ContractorClothingBackpackSecurity
+  - ContractorClothingBackpackDuffelSecurity
+  - ContractorClothingBackpackSatchelSecurity
+  - ContractorClothingBackpackMessengerSecurity
+  - ContractorClothingBackpackTactical
+  - ContractorClothingBackpackDuffelTactical
+  - ContractorClothingBackpackSatchelTactical
+  - ContractorClothingBackpackMessengerTactical
   - ContractorClothingBackpackSalvage
   - ContractorClothingBackpackDuffelSalvage
   - ContractorClothingBackpackSatchelSalvage

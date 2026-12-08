@@ -125,6 +125,50 @@
     tags:
     - HiViz
 
+- type: entity
+  parent: ClothingOuterVestHazard
+  id: ClothingOuterVestHazardPress
+  name: press hazard vest
+  description: A blue high-visibility vest used to be immune to any sources of danger.
+  components:
+  - type: GenitalCoverage
+    regions: Chest
+  - type: Sprite
+    sprite: Clothing/OuterClothing/Vests/press_hazard.rsi
+    layers:
+    - state: icon
+    - state: icon-unshaded
+      shader: unshaded
+  - type: Clothing
+    sprite: Clothing/OuterClothing/Vests/press_hazard.rsi
+    clothingVisuals:
+      outerClothing:
+      - state: equipped-OUTERCLOTHING
+      - state: equipped-OUTERCLOTHING-unshaded
+        shader: unshaded
+
+- type: entity
+  parent: ClothingOuterVestHazard
+  id: ClothingOuterVestHazardJudge
+  name: judge hazard vest
+  description: A red high-visibility vest used to tell people you're a judge-in-training! Or just so people see you on the radar.
+  components:
+  - type: GenitalCoverage
+    regions: Chest
+  - type: Sprite
+    sprite: Clothing/OuterClothing/Vests/judge_hazard.rsi
+    layers:
+    - state: icon
+    - state: icon-unshaded
+      shader: unshaded
+  - type: Clothing
+    sprite: Clothing/OuterClothing/Vests/judge_hazard.rsi
+    clothingVisuals:
+      outerClothing:
+      - state: equipped-OUTERCLOTHING
+      - state: equipped-OUTERCLOTHING-unshaded
+        shader: unshaded
+
 #(Bartender) vest
 - type: entity
   parent: ClothingOuterBase

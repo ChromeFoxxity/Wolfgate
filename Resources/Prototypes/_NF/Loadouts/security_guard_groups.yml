@@ -34,12 +34,8 @@
   - SecurityGuardSatchel
   - SecurityGuardDuffel
   - SecurityGuardMessenger
-  - TacticalBackpack
-  - TacticalSatchel
-  - TacticalDuffel
-  - TacticalMessenger
   fallbacks:
-  - TacticalBackpack
+  - SecurityGuardBackpack
 
 - type: loadoutGroup
   id: SecurityGuardOuterClothing
@@ -79,13 +75,13 @@
   - SecurityBelt
 
 - type: loadoutGroup
-  id: SecurityGuardPDA
+  id: JudgePDA
   name: loadout-group-contractor-id
   hidden: true # No point in showing this, it gets auto-selected.
   loadouts:
-  - SecurityGuardSecurityGuardPDA
+  - JudgePDA
   fallbacks:
-  - SecurityGuardSecurityGuardPDA
+  - JudgePDA
 
 - type: loadoutGroup
   id: SecurityGuardFace

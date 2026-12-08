@@ -3011,22 +3011,10 @@
     neck: WGMeridianClothingNeckSecurityCapeArmplate
 
 - type: loadout
-  id: WGMeridianLoadoutClothingNeckSecurityCapeArmplateCapedEngineer
-  price: 0
-  equipment:
-    neck: WGMeridianClothingNeckSecurityCapeArmplateCapedEngineer
-
-- type: loadout
   id: WGMeridianLoadoutClothingNeckSecurityCapeShoulder
   price: 0
   equipment:
     neck: WGMeridianClothingNeckSecurityCapeShoulder
-
-- type: loadout
-  id: WGMeridianLoadoutClothingNeckSecurityCapeTarkon
-  price: 0
-  equipment:
-    neck: WGMeridianClothingNeckSecurityCapeTarkon
 
 - type: loadout
   id: WGMeridianLoadoutClothingNeckTesharianMantle

@@ -254,7 +254,7 @@
   - SecurityGuardEars
   - SecurityGuardFace # WOLFGATE(Judges): face slot is a visible choice
   - NfsdBoxSurvival
-  - SecurityGuardPDA
+  - JudgePDA
   - ContractorWallet
   - ContractorCartridge
   - ContractorImplanter
