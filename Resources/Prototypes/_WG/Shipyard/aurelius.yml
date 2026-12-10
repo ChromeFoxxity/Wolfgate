@@ -4,7 +4,7 @@
   id: WGAurelius
   parent: BaseVessel
   name: 'CFL Aurelius'
-  description: 'A luxury corporate shuttle designed to accommodate high-ranking executives and corporate CEOs during long-distance travel. Featuring a private secretary''s office, dedicated executive meeting room, and comfortable accommodations, it serves as both a mobile workplace and personal transport. Equipped with an MS-100 shield generator, four L-85 14mm defensive autocannons, and powerful thrusters for rapid acceleration, it offers a respectable level of protection and mobility should its occupants find themselves in hostile territory.'
+  description: 'An aging luxury corporate shuttle originally manufactured by a long-forgotten corporation, designed to accommodate high-ranking executives and corporate CEOs during long-distance travel. Despite its outdated origins, it features a private secretary desk, dedicated executive meeting room, and comfortable accommodations, serving as both a mobile workplace and personal transport. Equipped with an MS-100 shield generator, four L-85 14mm defensive autocannons, and powerful thrusters for rapid acceleration, it offers a respectable level of protection and mobility should its occupants find themselves in hostile territory.'
   price: 48000
   category: Small
   group: Shipyard
