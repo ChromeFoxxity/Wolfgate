@@ -149,6 +149,10 @@ share from its slot, or from the counter of a trader hosting it (`ShipyardHostCa
 - [`Resources/SharedMaps/_WG/Shipyard/Shuttles/vrakritatat.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/vrakritatat.yml)
 - [`Resources/SharedMaps/_WG/Shipyard/Shuttles/aurelius.yml`](../../../Resources/SharedMaps/_WG/Shipyard/Shuttles/aurelius.yml)
 
+### Scrap shared maps
+
+- [`Resources/SharedMaps/_WG/Scrap/scrap-aurelius.yml`](../../../Resources/SharedMaps/_WG/Scrap/scrap-aurelius.yml)
+
 ## Non-modular edits
 
 - [`Content.Server/_Mono/Shipyard/ShipyardVoucherSystem.cs`](../../_Mono/Shipyard/ShipyardVoucherSystem.cs): every voucher runs out, so a kept card showed "infinite" with one use left
