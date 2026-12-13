@@ -61,6 +61,7 @@
         - /SharedMaps/_WG/Scrap/scrap-caracara.yml
         - /SharedMaps/_WG/Scrap/scrap-manus.yml
         - /SharedMaps/_WG/Scrap/scrap-duran.yml
+        - /SharedMaps/_WG/Scrap/scrap-judiciary.yml
   - type: ActiveRadio
     channels:
     - Engineering
