@@ -3,6 +3,7 @@ using System.Text;
 using Content.Shared._WG.LimbTargeting;
 using Content.Shared.Body.Part;
 using Content.Shared.Humanoid;
+using Content.Shared.Humanoid.Markings;
 
 namespace Content.Shared._WG.BodyRig;
 
@@ -37,7 +38,10 @@ public static class BodyRigRules
     /// <summary>The most segments a body can have: each is one more part for a hit to land on instead of the torso.</summary>
     public const int MaxSegments = 4;
 
-    /// <summary>Hard cap on the frames of an animation, whatever the server's setting.</summary>
+    /// <summary>
+    /// Hard cap on the frames of an animation, whatever the server's setting. This and the caps on animation below are
+    /// those of <see cref="BodyRigCaps.Ordinary"/>; accounts the server lists have <see cref="BodyRigCaps.Raised"/>.
+    /// </summary>
     public const int MaxFramesCap = 8;
 
     /// <summary>Hard cap on a body's poses, whatever the server's setting. Each has an action (poses.yml).</summary>
@@ -56,6 +60,12 @@ public static class BodyRigRules
     public const int MinFrameTime = 40;
 
     public const int MaxFrameTime = 10000;
+
+    /// <summary>The longest a loop may wait between plays, in milliseconds.</summary>
+    public const int MaxLoopWait = 300000;
+
+    /// <summary>The most pixels a body can go in a round of its walk, almost eight times as many as a human is wide.</summary>
+    public const int MaxStride = 255;
 
     /// <summary>The most art drawn anew for frames a body can have, a sheet each, over all its animations.</summary>
     public const int MaxRedrawn = 128;
@@ -117,6 +127,12 @@ public static class BodyRigRules
         HumanoidVisualLayers.Fire,
     };
 
+    /// <summary>The marking categories a body can be drawn with over it, when its player has it so.</summary>
+    public static readonly MarkingCategories[] Underwear =
+    {
+        MarkingCategories.UndergarmentTop, MarkingCategories.UndergarmentBottom, MarkingCategories.UndergarmentSocks,
+    };
+
     /// <summary>Whether a body replaces this humanoid layer, and so hides it and the markings on it.</summary>
     public static bool HidesLayer(HumanoidVisualLayers layer)
     {
@@ -139,6 +155,36 @@ public static class BodyRigRules
     public static bool IsAnatomy(BodyRigAnchorSlot slot)
     {
         return slot is BodyRigAnchorSlot.Breasts or BodyRigAnchorSlot.Penis or BodyRigAnchorSlot.Vagina;
+    }
+
+    /// <summary>Garments follow the chosen part when an anchor overrides their automatic fit.</summary>
+    public static bool IsUnderwear(BodyRigAnchorSlot slot)
+    {
+        return slot is BodyRigAnchorSlot.Undershirt or BodyRigAnchorSlot.Bottoms or BodyRigAnchorSlot.Socks;
+    }
+
+    /// <summary>The part to move with when switching from automatic fitting to a manual anchor.</summary>
+    public static int GarmentPart(BodyRigData body, BodyRigAnchorSlot slot)
+    {
+        if (slot == BodyRigAnchorSlot.Socks)
+        {
+            var foot = body.Parts.FindIndex(p => p.Kind == BodyRigKind.Foot);
+            return foot >= 0 ? foot : body.Parts.FindIndex(p => p.Kind == BodyRigKind.Torso);
+        }
+
+        var region = GarmentRegion(body, slot);
+        return body.GetAnchor(region)?.Part ?? BodyRigAnatomy.DefaultPart(body, region);
+    }
+
+    /// <summary>The chest or lower-body anchor used to start a manual fit.</summary>
+    public static BodyRigAnchorSlot GarmentRegion(BodyRigData body, BodyRigAnchorSlot slot)
+    {
+        if (slot == BodyRigAnchorSlot.Undershirt)
+            return BodyRigAnchorSlot.Breasts;
+
+        return body.GetAnchor(BodyRigAnchorSlot.Penis) == null && body.GetAnchor(BodyRigAnchorSlot.Vagina) != null
+            ? BodyRigAnchorSlot.Vagina
+            : BodyRigAnchorSlot.Penis;
     }
 
     /// <summary>Whether a slot's anchors are each for one part, rather than for the body.</summary>
@@ -208,7 +254,8 @@ public static class BodyRigRules
     /// <summary>Whether a part has what a part's anchor is for.</summary>
     public static bool TakesAnchor(BodyRigPart part, BodyRigAnchorSlot slot)
     {
-        return slot == BodyRigAnchorSlot.Mount ? part.Mount.Length > 0 : Can(part, BodyRigAbility.Holds);
+        // What is in a pocket isn't drawn.
+        return slot == BodyRigAnchorSlot.Mount ? part.Mount.Length > 0 && part.Mount != PocketMount : Can(part, BodyRigAbility.Holds);
     }
 
     /// <summary>A part and all it is attached to, as bits: it shows while all of them are present.</summary>
@@ -222,6 +269,21 @@ public static class BodyRigRules
         }
 
         return chain;
+    }
+
+    /// <summary>The gear mount that is a pocket: any small item fits, and it counts as a part that holds items.</summary>
+    public const string PocketMount = "WGGearMountPocket";
+
+    /// <summary>How many parts are pockets.</summary>
+    public static int CountPockets(BodyRigData rig)
+    {
+        return rig.Parts.Count(part => part.Mount == PocketMount);
+    }
+
+    /// <summary>What counts against the limit on parts that hold items: those that do, and pockets.</summary>
+    public static int CountHolders(BodyRigData rig)
+    {
+        return Count(rig, BodyRigAbility.Holds) + CountPockets(rig);
     }
 
     /// <summary>How many parts have gear mounts.</summary>
@@ -560,7 +622,7 @@ public static class BodyRigRules
     public static bool CarriesCore(BodyRigPart part)
     {
         return part.Kind is BodyRigKind.None or BodyRigKind.Torso
-               || part.Kind == BodyRigKind.Segment && part.Abilities == BodyRigAbility.None;
+               || part.Kind == BodyRigKind.Segment && (part.Abilities & ~BodyRigAbility.Wing) == 0;
     }
 
     /// <summary>The parts the torso or the head is drawn on that they may not be.</summary>
@@ -656,6 +718,7 @@ public static class BodyRigRules
     /// <param name="Fair">Whether it is refused limbs that can't be cut off or aimed at; not for bodies that were accepted when they were saved.</param>
     /// <param name="Budget">Most points it may cost; 0 or less for any.</param>
     /// <param name="Costs">What its parts cost.</param>
+    /// <param name="Raised">Whether it may have the animation of <see cref="BodyRigCaps.Raised"/>, unless that is off.</param>
     public readonly record struct Limits(
         int MaxCanvas,
         int MaxParts,
@@ -669,12 +732,33 @@ public static class BodyRigRules
         int MaxLoops = MaxLoopsCap,
         bool Fair = true,
         int Budget = 0,
-        BodyRigCosts Costs = default)
+        BodyRigCosts Costs = default,
+        bool Raised = false)
     {
+        /// <summary>The most animation it may have. Lower settings only count for ordinary accounts, but for 0, which is off for all.</summary>
+        public BodyRigCaps Caps
+        {
+            get
+            {
+                var caps = Raised ? BodyRigCaps.Raised : BodyRigCaps.Ordinary;
+                return caps with
+                {
+                    Frames = Most(MaxFrames, caps.Frames),
+                    Poses = Most(MaxPoses, caps.Poses),
+                    Loops = Most(MaxLoops, caps.Loops),
+                };
+            }
+        }
+
+        private int Most(int setting, int cap)
+        {
+            return setting <= 0 ? 0 : Raised ? cap : Math.Min(setting, cap);
+        }
+
         public static readonly Limits Default = new(BodyRigRules.MaxCanvas, MaxPartsCap, 4, 4, 60, 2);
 
         /// <summary>The most any server's settings allow, for bodies that were accepted when they were saved.</summary>
-        public static readonly Limits Widest = new(BodyRigRules.MaxCanvas, MaxPartsCap, MaxPartsCap, MaxPartsCap, 0, MaxMountsCap, Fair: false);
+        public static readonly Limits Widest = new(BodyRigRules.MaxCanvas, MaxPartsCap, MaxPartsCap, MaxPartsCap, 0, MaxMountsCap, Fair: false, Raised: true);
     }
 
     /// <summary>
@@ -713,8 +797,9 @@ public static class BodyRigRules
                 || !Enum.IsDefined(part.Kind) || !Enum.IsDefined(part.Side) || !Enum.IsDefined(part.Tint)
                 || part.Colour is < 0 or > White
                 || part.Wears?.Length != WarpedSlots.Length || !Array.TrueForAll(part.Wears, wear => Enum.IsDefined(wear))
-                || (part.Abilities & ~(BodyRigAbility.Holds | BodyRigAbility.Moves)) != 0
+                || (part.Abilities & ~(BodyRigAbility.Holds | BodyRigAbility.Moves | BodyRigAbility.Wing)) != 0
                 || !IsValidMount(part.Mount)
+                || part.Cloth?.IsValid() != true
                 || part.Parent < -1 || part.Parent >= count || part.Parent == i)
             {
                 return "wg-body-rig-error-invalid";
@@ -726,7 +811,7 @@ public static class BodyRigRules
                     return "wg-body-rig-error-invalid";
             }
 
-            if (part.Abilities != BodyRigAbility.None && !TakesAbilities(part.Kind))
+            if ((part.Abilities & ~BodyRigAbility.Wing) != 0 && !TakesAbilities(part.Kind))
                 return "wg-body-rig-error-abilities";
 
             // What the kind always does is not stored, so equal bodies store equal bytes.
@@ -764,8 +849,8 @@ public static class BodyRigRules
         if (Count(rig, BodyRigKind.Segment) > MaxSegments)
             return "wg-body-rig-error-segments";
 
-        fault = rig.Parts.FindLastIndex(p => Can(p, BodyRigAbility.Holds));
-        if (Count(rig, BodyRigAbility.Holds) > limits.MaxHolders)
+        fault = rig.Parts.FindLastIndex(p => Can(p, BodyRigAbility.Holds) || p.Mount == PocketMount);
+        if (CountHolders(rig) > limits.MaxHolders)
             return "wg-body-rig-error-holders";
 
         fault = rig.Parts.FindLastIndex(p => Can(p, BodyRigAbility.Moves));
@@ -781,6 +866,11 @@ public static class BodyRigRules
         fault = rig.Parts.FindLastIndex(p => p.Mount.Length > 0);
         if (CountMounts(rig) > Math.Min(MaxMountsCap, limits.MaxMounts))
             return "wg-body-rig-error-mounts";
+
+        // WOLFGATE(RaceProtogen) START: one visor, on a decoration
+        if (Content.Shared._WG.RaceProtogen.Visor.WGVisorParts.Fault(rig, out fault) is { } misplacedVisor)
+            return misplacedVisor;
+        // WOLFGATE END
 
         if (limits.Fair && !limits.Loose)
         {
@@ -800,15 +890,15 @@ public static class BodyRigRules
             return misplaced;
 
         // Their order means nothing, so equal bodies store equal bytes.
-        rig.Anchors.Sort((a, b) => (a.Slot, a.Part).CompareTo((b.Slot, b.Part)));
+        rig.Anchors.Sort((a, b) => (a.Slot, a.Part, a.Kind).CompareTo((b.Slot, b.Part, b.Kind)));
 
-        if (CheckAnimations(rig, limits.MaxFrames, limits.MaxPoses, limits.MaxLoops) is { } broken)
+        if (CheckAnimations(rig, limits.Caps) is { } broken)
             return broken;
 
         if (CheckFrameAnchors(rig) is { } astray)
             return astray;
 
-        return CheckPixels(rig, limits) ?? CheckLoops(rig, out fault) ?? (HasNames(rig) ? null : PoseNameError);
+        return CheckPixels(rig, limits) ?? CheckLoops(rig, limits.Caps, out fault) ?? (HasNames(rig) ? null : PoseNameError);
     }
 
     /// <summary>Whether a body shows too little, standing or in a frame, as the Fluent id of what is wrong.</summary>
@@ -830,6 +920,7 @@ public static class BodyRigRules
         }
 
         var looped = BodyRigLoops.Of(rig);
+        var standing = BodyRigLoops.Steady(rig, looped);
         foreach (var animation in rig.Animations)
         {
             if (animation.Trigger == BodyRigTrigger.Loop)
@@ -837,39 +928,45 @@ public static class BodyRigRules
 
             foreach (var frame in animation.Frames)
             {
-                if (IsSmall(BodyRigLoops.Steady(rig, looped, frame), limits.MinPixels))
+                if (IsSmall(BodyRigLoops.Steady(rig, looped, standing, frame), limits.MinPixels))
                     return "wg-body-rig-error-small-frame";
             }
         }
 
-        return IsSmall(BodyRigLoops.Steady(rig, looped), limits.MinPixels) ? "wg-body-rig-error-small-loop" : null;
+        return IsSmall(standing, limits.MinPixels) ? "wg-body-rig-error-small-loop" : null;
     }
 
     /// <summary>What is wrong with where items sit, standing or in a frame, if anything. Puts them in the form they are stored in.</summary>
     private static string? CheckAnchors(BodyRigData rig, List<BodyRigAnchor> anchors, bool frame)
     {
-        var seen = new HashSet<(BodyRigAnchorSlot, int)>();
+        var seen = new HashSet<(BodyRigAnchorSlot, int, BodyRigItemKind)>();
         foreach (var anchor in anchors)
         {
             if (anchor?.X?.Length != Facings || anchor.Y?.Length != Facings || anchor.Turn?.Length != Facings
                 || anchor.Hides?.Length != Facings || anchor.Flips?.Length != Facings || anchor.View?.Length != Facings
+                || anchor.Shows?.Length != Facings || anchor.Orders?.Length != Facings || anchor.Beside?.Length != Facings
+                || anchor.Boxes?.Length != Facings || anchor.Levels?.Length != Facings
                 || !Enum.IsDefined(anchor.Slot) || !Enum.IsDefined(anchor.Draw))
             {
                 return "wg-body-rig-error-invalid";
             }
 
             var anatomy = IsAnatomy(anchor.Slot);
-            var placed = anatomy && !frame;
+            var attached = anatomy || IsUnderwear(anchor.Slot);
+            var placed = attached && !frame;
             if (!placed && !IsPartAnchor(anchor.Slot))
                 anchor.Part = -1;
-            else if (anchor.Part < 0 || anchor.Part >= rig.Parts.Count || !anatomy && !TakesAnchor(rig.Parts[anchor.Part], anchor.Slot))
+            else if (anchor.Part < 0 || anchor.Part >= rig.Parts.Count || !attached && !TakesAnchor(rig.Parts[anchor.Part], anchor.Slot))
                 return "wg-body-rig-error-invalid";
 
-            if (!placed)
+            if (!placed || !anatomy)
                 anchor.Draw = BodyRigDraw.Top;
 
-            if (!anatomy)
+            if (!anatomy && !BodyRigFit.IsItem(anchor.Slot))
                 Array.Clear(anchor.View);
+
+            if (!IsFitting(rig, anchor, frame))
+                return "wg-body-rig-error-invalid";
 
             // The size is the standing body's, in every frame.
             if (frame)
@@ -877,7 +974,7 @@ public static class BodyRigRules
             else if (!IsScale(anchor.Slot, anchor.Scale))
                 return "wg-body-rig-error-invalid";
 
-            if (!seen.Add((anchor.Slot, anatomy ? -1 : anchor.Part)))
+            if (!seen.Add((anchor.Slot, attached ? -1 : anchor.Part, anchor.Kind)))
                 return "wg-body-rig-error-invalid";
 
             for (var f = 0; f < Facings; f++)
@@ -889,10 +986,71 @@ public static class BodyRigRules
                     return "wg-body-rig-error-invalid";
 
                 anchor.Turn[f] = BodyRigAnchor.CleanTurn(anchor.Turn[f]);
+                // Only a frame has something to show again, and it can't be hidden there as well.
+                anchor.Shows[f] &= frame && !anchor.Hides[f];
             }
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// Whether an anchor's box, order and kind are ones there can be. Puts them in the form they are stored in: a slot
+    /// without items has none, and a standing body has nothing to undo.
+    /// </summary>
+    public static bool IsFitting(BodyRigData rig, BodyRigAnchor anchor, bool frame)
+    {
+        if (anchor.Kind != BodyRigItemKind.Any && Array.IndexOf(BodyRigFit.KindsOf(anchor.Slot), anchor.Kind) < 0)
+            return false;
+
+        for (var f = 0; f < Facings; f++)
+        {
+            if (!BodyRigFit.IsItem(anchor.Slot))
+            {
+                anchor.Orders[f] = BodyRigOrder.None;
+                anchor.Levels[f] = BodyRigLevel.None;
+                anchor.Boxes[f] = default;
+            }
+
+            if (!frame && anchor.Orders[f] == BodyRigOrder.Top)
+                anchor.Orders[f] = BodyRigOrder.None;
+
+            if (!Enum.IsDefined(anchor.Levels[f]))
+                return false;
+
+            if (!frame && anchor.Levels[f] == BodyRigLevel.AsDrawn)
+                anchor.Levels[f] = BodyRigLevel.None;
+
+            switch (anchor.Orders[f])
+            {
+                case BodyRigOrder.None or BodyRigOrder.Top:
+                    anchor.Beside[f] = -1;
+                    break;
+                case BodyRigOrder.Over or BodyRigOrder.Under when anchor.Beside[f] >= 0 && anchor.Beside[f] < rig.Parts.Count:
+                    break;
+                default:
+                    return false;
+            }
+
+            var box = anchor.Boxes[f];
+            if (!box.IsSet)
+            {
+                // As with the order, only a frame has something to undo.
+                anchor.Boxes[f] = frame && box.IsNoBox ? box : default;
+                continue;
+            }
+
+            if (box.Left < 0 || box.Top < 0 || box.Height <= 0 || box.Width > rig.Canvas - box.Left || box.Height > rig.Canvas - box.Top
+                || !Enum.IsDefined(box.Hold) || !Enum.IsDefined(box.Stretch) || box.RootX >= rig.Canvas || box.RootY >= rig.Canvas)
+            {
+                return false;
+            }
+
+            if (!box.Splits || !box.HasRoot)
+                anchor.Boxes[f] = box with { RootX = -1, RootY = -1 };
+        }
+
+        return true;
     }
 
     /// <summary>What is wrong with what frames do to items, if anything. What changes nothing is dropped.</summary>
@@ -909,7 +1067,7 @@ public static class BodyRigRules
                     return error;
 
                 frame.Anchors.RemoveAll(anchor => anchor.IsEmpty || !BodyRigLoops.Carries(rig, animation, anchor.Slot, anchor.Part));
-                frame.Anchors.Sort((a, b) => (a.Slot, a.Part).CompareTo((b.Slot, b.Part)));
+                frame.Anchors.Sort((a, b) => (a.Slot, a.Part, a.Kind).CompareTo((b.Slot, b.Part, b.Kind)));
             }
         }
 
@@ -938,7 +1096,7 @@ public static class BodyRigRules
     }
 
     /// <summary>What is wrong with the parts that loop, if anything.</summary>
-    private static string? CheckLoops(BodyRigData rig, out int fault)
+    private static string? CheckLoops(BodyRigData rig, BodyRigCaps caps, out int fault)
     {
         foreach (var animation in rig.Animations)
         {
@@ -947,13 +1105,13 @@ public static class BodyRigRules
         }
 
         fault = -1;
-        return BodyRigLoops.CountSheets(rig) > MaxLoopSheets ? "wg-body-rig-error-loop-sheets" : null;
+        return BodyRigLoops.CountSheets(rig) > caps.LoopSheets ? "wg-body-rig-error-loop-sheets" : null;
     }
 
     /// <summary>What a body's parts cost in points beyond a human's; one that lacks some of a human's has points back.</summary>
     public static int Cost(BodyRigData rig, BodyRigCosts costs)
     {
-        var holders = Count(rig, BodyRigAbility.Holds) - HumanHands;
+        var holders = CountHolders(rig) - HumanHands;
         var movers = Count(rig, BodyRigAbility.Moves) - HumanLegs;
         return (holders > 0 ? holders * costs.ExtraHolder : holders * costs.MissingHolder)
                + (movers > 0 ? movers * costs.ExtraMover : movers * costs.MissingMover)
@@ -973,16 +1131,10 @@ public static class BodyRigRules
         return rig.Animations.TrueForAll(animation => !IsNamed(animation.Trigger) || animation.Name.Length > 0 && names.Add(animation.Name));
     }
 
-    /// <summary>How many frames a body's loops have, or its walk and poses.</summary>
+    /// <summary>How many frames a body's loops have, or its walks, talk and poses.</summary>
     public static int CountFrames(BodyRigData rig, bool loops)
     {
         return rig.Animations.Where(animation => (animation.Trigger == BodyRigTrigger.Loop) == loops).Sum(animation => animation.Frames.Count);
-    }
-
-    /// <summary>The most frames a body's loops may have together, or its walk, talk and poses.</summary>
-    public static int MaxFrames(bool loops)
-    {
-        return loops ? MaxLoopFrames : MaxTotalFrames;
     }
 
     /// <summary>The sheets drawn anew for a body's frames.</summary>
@@ -996,28 +1148,48 @@ public static class BodyRigRules
         return frame.Parts.Count(part => part.Pixels != null);
     }
 
+    /// <summary>Whether a pose starts from others that are held, and from the standing body at last.</summary>
+    private static bool IsStruckFrom(BodyRigData rig, BodyRigAnimation pose)
+    {
+        var poses = rig.Count(BodyRigTrigger.Pose);
+        var from = pose.From;
+        for (var steps = 0; steps < poses && from != -1; steps++)
+        {
+            if (rig.Animation(BodyRigTrigger.Pose, from) is not { } before || from < 0 || before.Play == BodyRigPlay.Once)
+                return false;
+
+            from = before.From;
+        }
+
+        return from == -1;
+    }
+
     /// <summary>
     /// Checks a body's animations and tidies them: what changes nothing is dropped and the rest put in order. Returns
     /// the Fluent id of what is wrong, or null when they are good.
     /// </summary>
-    public static string? CheckAnimations(BodyRigData rig, int maxFrames, int maxPoses = MaxPosesCap, int maxLoops = MaxLoopsCap)
+    public static string? CheckAnimations(BodyRigData rig, BodyRigCaps caps)
     {
         if (rig.Animations == null || rig.Animations.Exists(animation => animation?.Frames == null))
             return "wg-body-rig-error-invalid";
 
-        rig.Animations.RemoveAll(animation => animation.Frames.Count == 0);
-        // Poses and loops keep their order, which is that of their actions.
-        rig.Animations = rig.Animations.OrderBy(animation => animation.Trigger).ToList();
-        if (maxFrames > 0 && rig.Count(BodyRigTrigger.Pose) > Math.Min(MaxPosesCap, maxPoses))
-            return maxPoses > 0 ? "wg-body-rig-error-poses" : "wg-body-rig-error-poses-off";
+        rig.RemoveAnimations(animation => animation.Frames.Count == 0);
+        // Poses and loops keep their order, which is that of their actions. Their walks go in that order too.
+        rig.Animations = rig.Animations
+            .OrderBy(animation => animation.Trigger)
+            .ThenBy(animation => animation.Trigger == BodyRigTrigger.Walk ? animation.Pose : 0)
+            .ThenBy(animation => animation.Trigger == BodyRigTrigger.Walk ? animation.Gait : BodyRigGait.Walk)
+            .ToList();
+        if (caps.Frames > 0 && rig.Count(BodyRigTrigger.Pose) > caps.Poses)
+            return caps.Poses > 0 ? "wg-body-rig-error-poses" : "wg-body-rig-error-poses-off";
 
-        if (maxFrames > 0 && rig.Count(BodyRigTrigger.Loop) > Math.Min(MaxLoopsCap, maxLoops))
-            return maxLoops > 0 ? "wg-body-rig-error-loops" : "wg-body-rig-error-loops-off";
+        if (caps.Frames > 0 && rig.Count(BodyRigTrigger.Loop) > caps.Loops)
+            return caps.Loops > 0 ? "wg-body-rig-error-loops" : "wg-body-rig-error-loops-off";
 
-        if (CountFrames(rig, false) > MaxTotalFrames)
+        if (CountFrames(rig, false) > caps.TotalFrames)
             return "wg-body-rig-error-total-frames";
 
-        if (CountFrames(rig, true) > MaxLoopFrames)
+        if (CountFrames(rig, true) > caps.LoopFrames)
             return "wg-body-rig-error-total-loop-frames";
 
         var redrawn = 0;
@@ -1025,9 +1197,21 @@ public static class BodyRigRules
         {
             var animation = rig.Animations[i];
             var loop = animation.Trigger == BodyRigTrigger.Loop;
+            if (animation.Trigger != BodyRigTrigger.Walk)
+                (animation.Pose, animation.Gait, animation.Stride) = (-1, BodyRigGait.Walk, 0);
+            else if (animation.Pose != -1 && rig.Animation(BodyRigTrigger.Pose, animation.Pose) is not { Stays: true })
+                return "wg-body-rig-error-pose-walk";
+
+            if (animation.Trigger != BodyRigTrigger.Pose)
+                animation.From = -1;
+            else if (animation.From != -1 && !IsStruckFrom(rig, animation))
+                return "wg-body-rig-error-pose-from";
+
             if (!Enum.IsDefined(animation.Trigger) || !Enum.IsDefined(animation.Play) || !Enum.IsDefined(animation.When)
+                || !Enum.IsDefined(animation.Gait) || animation.Stride is < 0 or > MaxStride
                 || loop && (animation.Part < 0 || animation.Part >= rig.Parts.Count)
-                || !IsNamed(animation.Trigger) && i > 0 && rig.Animations[i - 1].Trigger == animation.Trigger)
+                || !IsNamed(animation.Trigger) && i > 0 && rig.Animations[i - 1].Trigger == animation.Trigger
+                && rig.Animations[i - 1].Pose == animation.Pose && rig.Animations[i - 1].Gait == animation.Gait)
             {
                 return "wg-body-rig-error-invalid";
             }
@@ -1046,8 +1230,8 @@ public static class BodyRigRules
             if (!IsNamed(animation.Trigger) || loop && animation.When == BodyRigWhen.Always)
                 animation.Play = BodyRigPlay.Loop;
 
-            if (animation.Frames.Count > Math.Min(MaxFramesCap, maxFrames))
-                return maxFrames > 0 ? "wg-body-rig-error-frames" : "wg-body-rig-error-frames-off";
+            if (animation.Frames.Count > caps.Frames)
+                return caps.Frames > 0 ? "wg-body-rig-error-frames" : "wg-body-rig-error-frames-off";
 
             foreach (var frame in animation.Frames)
             {
@@ -1055,6 +1239,11 @@ public static class BodyRigRules
                     || !frame.Parts.TrueForAll(part => IsValid(rig, part)))
                 {
                     return "wg-body-rig-error-invalid";
+                }
+
+                foreach (var part in frame.Parts)
+                {
+                    Tidy(part, loop);
                 }
 
                 frame.Parts.RemoveAll(part => part.IsEmpty || loop && !BodyRigLoops.IsUnder(rig, part.Part, animation.Part));
@@ -1073,12 +1262,39 @@ public static class BodyRigRules
             }
         }
 
-        return redrawn > MaxRedrawn ? "wg-body-rig-error-redrawn" : null;
+        BodyRigLoops.TidyTiming(rig);
+        return redrawn > caps.Redrawn ? "wg-body-rig-error-redrawn" : null;
+    }
+
+    /// <summary>Puts what a frame does to what is on a part, and to its cloth, in the form it is stored in.</summary>
+    private static void Tidy(BodyRigFramePart part, bool loop)
+    {
+        for (var f = 0; f < Facings; f++)
+        {
+            part.Turn[f] = BodyRigAnchor.CleanTurn(part.Turn[f]);
+            if (part.Turn[f] == 0)
+                part.PivotX[f] = part.PivotY[f] = 0;
+        }
+
+        if (part.Cloth is not { } cloth)
+            return;
+
+        // Turned cloth of no side says nothing, and clothing isn't fitted to what loops.
+        for (var i = 0; i < cloth.From.Length; i++)
+        {
+            if (cloth.From[i] == 0)
+                (cloth.Turn[i], cloth.Dark[i]) = (0, false);
+        }
+
+        if (loop || cloth.IsEmpty)
+            part.Cloth = null;
     }
 
     private static bool IsValid(BodyRigData rig, BodyRigFramePart? part)
     {
         if (part?.X?.Length != Facings || part.Y?.Length != Facings || part.Part < 0 || part.Part >= rig.Parts.Count
+            || part.Turn?.Length != Facings || part.PivotX?.Length != Facings || part.PivotY?.Length != Facings
+            || part.Cloth != null && !part.Cloth.IsValid()
             || part.Pixels != null && part.Pixels.Length != SheetBytes(rig.Canvas))
         {
             return false;
@@ -1086,8 +1302,11 @@ public static class BodyRigRules
 
         for (var f = 0; f < Facings; f++)
         {
-            if (part.X[f] < -rig.Canvas || part.X[f] > rig.Canvas || part.Y[f] < -rig.Canvas || part.Y[f] > rig.Canvas)
+            if (part.X[f] < -rig.Canvas || part.X[f] > rig.Canvas || part.Y[f] < -rig.Canvas || part.Y[f] > rig.Canvas
+                || part.PivotX[f] < 0 || part.PivotX[f] > rig.Canvas || part.PivotY[f] < 0 || part.PivotY[f] > rig.Canvas)
+            {
                 return false;
+            }
         }
 
         return true;

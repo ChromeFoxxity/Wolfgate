@@ -37,6 +37,10 @@ public sealed partial class WorldControllerSystem
         {
             if (!_wgLoaderChunks.TryGetValue(loader, out var at))
             {
+                // It may have been deleted since the sweep found it.
+                if (TerminatingOrDeleted(loader))
+                    continue;
+
                 at = WorldGen.WorldToChunkCoords(_xformSys.GetWorldPosition(loader));
                 _wgLoaderChunks[loader] = at;
             }
@@ -74,7 +78,10 @@ public sealed partial class WorldControllerSystem
                 continue;
 
             if (GetOrCreateChunk(load.Chunk, load.Map, controller) is { } chunk && !TerminatingOrDeleted(chunk))
+            {
                 EnsureComp<LoadedChunkComponent>(chunk).Loaders = load.Loaders;
+                WGFoldEmpty(load.Map, load.Chunk, chunk, load.Loaders);
+            }
         }
 
         _sawmill.Debug($"Loaded {count} chunks in {(_gameTiming.RealTime - startTime).TotalMilliseconds:N2}ms.");

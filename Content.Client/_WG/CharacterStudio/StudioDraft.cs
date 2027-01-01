@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.IO;
+using System.Linq;
 using System.Text;
 using Content.Client._WG.BodyRig;
 using Content.Shared._WG.BodyRig;
@@ -15,6 +16,9 @@ public sealed class StudioDraft
 {
     private static readonly byte[] Magic = { (byte) 'W', (byte) 'G', (byte) 'S', (byte) 'D' };
     private const byte Version = 1;
+
+    /// <summary>For a draft with a marking whose facings are placed apart, which holds those too.</summary>
+    private const byte SidesVersion = 2;
 
     /// <summary>Most markings read, which is more than a character can wear.</summary>
     private const int MaxMarkings = 64;
@@ -59,12 +63,14 @@ public sealed class StudioDraft
     public byte[] Encode()
     {
         var stream = new MemoryStream();
+        // A draft without them stays readable to a build that doesn't know them.
+        var sided = Markings.Exists(marking => marking.Sides != 0 || marking.Worn is { Sides: not 0 });
         stream.Write(Magic);
-        stream.WriteByte(Version);
+        stream.WriteByte(sided ? SidesVersion : Version);
         WriteText(stream, Character);
         WriteInt(stream, (int) (Time.Ticks >> 32));
         WriteInt(stream, unchecked((int) Time.Ticks));
-        WriteBytes(stream, Body == null ? null : BodyRigCodec.Encode(Body, false));
+        WriteBytes(stream, Body == null ? null : BodyRigCodec.Encode(Body, BodyRigCaps.Ordinary.IsExceededBy(Body) ? BodyRigForm.Packed : BodyRigForm.Raw));
         WriteText(stream, BodyName);
         WriteInt(stream, BodyEntry);
         WriteText(stream, BodyHash);
@@ -79,6 +85,12 @@ public sealed class StudioDraft
             WriteText(stream, marking.Entry?.Hash);
             WriteText(stream, marking.Worn?.Hash);
             stream.WriteByte((byte) (marking.Worn?.Placement ?? marking.Placement));
+            if (sided)
+            {
+                WriteInt(stream, marking.Sides);
+                WriteInt(stream, marking.Worn?.Sides ?? marking.Sides);
+            }
+
             WriteBytes(stream, marking.Art?.Pixels);
             if (marking.Art is not { } art)
                 continue;
@@ -109,7 +121,8 @@ public sealed class StudioDraft
                     return null;
             }
 
-            if (bytes[at++] != Version)
+            var version = bytes[at++];
+            if (version is not (Version or SidesVersion))
                 return null;
 
             var draft = new StudioDraft { Character = ReadText(bytes, ref at) ?? string.Empty };
@@ -118,7 +131,11 @@ public sealed class StudioDraft
             if (ReadBytes(bytes, ref at) is { } body)
             {
                 draft.Body = BodyRigCodec.Decode(body, BodyRigPixels.Read, true);
-                if (draft.Body == null || !Holds(draft.Body))
+                if (draft.Body == null)
+                    return null;
+
+                Mend(draft.Body);
+                if (!Holds(draft.Body))
                     return null;
             }
 
@@ -132,7 +149,7 @@ public sealed class StudioDraft
 
             for (var i = 0; i < count; i++)
             {
-                if (ReadMarking(bytes, ref at) is not { } marking)
+                if (ReadMarking(bytes, ref at, version == SidesVersion) is not { } marking)
                     return null;
 
                 draft.Markings.Add(marking);
@@ -146,7 +163,7 @@ public sealed class StudioDraft
         }
     }
 
-    private static StudioMarking? ReadMarking(byte[] bytes, ref int at)
+    private static StudioMarking? ReadMarking(byte[] bytes, ref int at, bool sided)
     {
         var name = ReadText(bytes, ref at) ?? string.Empty;
         var placement = (CustomMarkingPlacement) bytes[at++];
@@ -157,6 +174,9 @@ public sealed class StudioDraft
         var wornPlacement = (CustomMarkingPlacement) bytes[at++];
         if (!Enum.IsDefined(placement) || !Enum.IsDefined(wornPlacement))
             return null;
+
+        var sides = sided ? CustomMarkingSides.Clean(placement, ReadInt(bytes, ref at)) : 0;
+        var wornSides = sided ? CustomMarkingSides.Clean(wornPlacement, ReadInt(bytes, ref at)) : 0;
 
         CustomMarkingArt? art = null;
         if (ReadBytes(bytes, ref at) is { } pixels)
@@ -186,11 +206,23 @@ public sealed class StudioDraft
         {
             Name = name,
             Placement = placement,
+            Sides = sides,
             Hash = hash,
-            Entry = entry == 0 ? null : new CustomMarkingEntry(entry, name, entryHash ?? string.Empty, placement),
-            Worn = wornHash == null ? null : new CustomMarking(wornHash, wornPlacement),
+            Entry = entry == 0 ? null : new CustomMarkingEntry(entry, name, entryHash ?? string.Empty, placement, Sides: sides),
+            Worn = wornHash == null ? null : new CustomMarking(wornHash, wornPlacement, wornSides),
             Art = art,
         };
+    }
+
+    /// <summary>Puts right where items go off the canvas, and drops what says nothing that could be: that is no reason to lose the rest.</summary>
+    private static void Mend(BodyRigData body)
+    {
+        var lists = body.Animations.SelectMany(animation => animation.Frames).Select(frame => frame.Anchors).Append(body.Anchors);
+        foreach (var anchors in lists)
+        {
+            anchors.ForEach(anchor => anchor.Clamp(body.Canvas));
+            anchors.RemoveAll(anchor => !Holds(body, anchor));
+        }
     }
 
     /// <summary>Whether the studio can work on a body: unfinished is fine, out of bounds isn't.</summary>
@@ -204,7 +236,7 @@ public sealed class StudioDraft
             return false;
 
         // How much new art there is is checked last too.
-        if (BodyRigRules.CheckAnimations(StudioDocument.Copy(body), BodyRigRules.MaxFramesCap) is not (null or "wg-body-rig-error-redrawn"))
+        if (BodyRigRules.CheckAnimations(StudioDocument.Copy(body), BodyRigCaps.Raised) is not (null or "wg-body-rig-error-redrawn"))
             return false;
 
         var fault = BodyRigRules.Validate(StudioDocument.Copy(body), BodyRigRules.Limits.Widest);
@@ -217,10 +249,11 @@ public sealed class StudioDraft
     {
         if (!Enum.IsDefined(anchor.Slot) || !Enum.IsDefined(anchor.Draw)
             || Array.Exists(anchor.View, view => view is < 0 or > BodyRigRules.Facings)
-            || !BodyRigRules.IsScale(anchor.Slot, anchor.Scale))
+            || !BodyRigRules.IsScale(anchor.Slot, anchor.Scale)
+            || !BodyRigRules.IsFitting(body, anchor, true))
             return false;
 
-        if (BodyRigRules.IsAnatomy(anchor.Slot) && anchor.Part >= body.Parts.Count)
+        if ((BodyRigRules.IsAnatomy(anchor.Slot) || BodyRigRules.IsUnderwear(anchor.Slot)) && anchor.Part >= body.Parts.Count)
             return false;
 
         if (BodyRigRules.IsPartAnchor(anchor.Slot) && (anchor.Part < 0 || anchor.Part >= body.Parts.Count))

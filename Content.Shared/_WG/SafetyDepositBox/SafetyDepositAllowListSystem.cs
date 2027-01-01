@@ -6,11 +6,14 @@ using Content.Shared.Clothing.Components;
 using Content.Shared.Contraband;
 using Content.Shared.FixedPoint;
 using Content.Shared.Item;
+using Content.Shared.Silicons.Borgs.Components;
 using Content.Shared.Stacks;
 using Content.Shared.Storage;
+using Content.Shared.Storage.Components;
 using Content.Shared.Whitelist;
 using Robust.Shared.Containers;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Timing;
 
 namespace Content.Shared._WG.SafetyDepositBox;
 
@@ -18,7 +21,7 @@ namespace Content.Shared._WG.SafetyDepositBox;
 /// Keeps refused items out of a safety deposit box, restricted items and reagents unless its allow list lets them in,
 /// and what its limits count to no more than they allow across the whole box.
 /// </summary>
-public sealed class SafetyDepositAllowListSystem : EntitySystem
+public sealed partial class SafetyDepositAllowListSystem : EntitySystem
 {
     [Dependency] private EntityWhitelistSystem _whitelist = default!;
     [Dependency] private SharedSolutionContainerSystem _solutions = default!;
@@ -26,26 +29,37 @@ public sealed class SafetyDepositAllowListSystem : EntitySystem
     [Dependency] private SharedItemSystem _item = default!;
     [Dependency] private IPrototypeManager _prototype = default!;
     [Dependency] private IComponentFactory _factory = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     public override void Initialize()
     {
         base.Initialize();
         SubscribeLocalEvent<SafetyDepositAllowListComponent, ContainerIsInsertingAttemptEvent>(OnInsertAttempt);
+        SubscribeLocalEvent<SafetyDepositAllowListComponent, WGStorageRefusedEvent>(OnStorageRefused);
     }
 
     private void OnInsertAttempt(Entity<SafetyDepositAllowListComponent> ent, ref ContainerIsInsertingAttemptEvent args)
     {
-        if (args.Cancelled || args.Container.ID != StorageComponent.ContainerId)
+        // What the server put in stays in: while its state is applied, the box's contents may only be half there.
+        if (args.Cancelled || args.Container.ID != StorageComponent.ContainerId || _timing.ApplyingState)
             return;
 
         // A stack merging into one already stored skips this, so limits on stacks hold for certain only on deposit.
-        if (!Accepts(ent, args.EntityUid) || !TrySpend(ent, args.EntityUid, Spent(ent), null))
+        if (!Accepts(ent, args.EntityUid) || !TrySpend(ent, args.EntityUid, Spent(ent), null)
+            || FirstRefusedInside(ent, args.EntityUid) != null)
             args.Cancel();
+    }
+
+    /// <summary>Names what keeps an item out when it is something inside it.</summary>
+    private void OnStorageRefused(Entity<SafetyDepositAllowListComponent> ent, ref WGStorageRefusedEvent args)
+    {
+        if (Accepts(ent, args.Item) && FirstRefusedInside(ent, args.Item) is { } inside)
+            args.Message = Loc.GetString("safety-deposit-box-refuses-contents", ("item", args.Item), ("inside", inside));
     }
 
     /// <summary>
     /// Whether the box takes this item itself, by its refusals, size, allow list and reagent rule. Limits are counted
-    /// across the box separately, and what the item holds is checked on deposit.
+    /// across the box separately, and what the item holds by <see cref="FindRefusedInside"/>.
     /// </summary>
     public bool Accepts(Entity<SafetyDepositAllowListComponent> box, EntityUid item)
     {
@@ -53,6 +67,9 @@ public sealed class SafetyDepositAllowListSystem : EntitySystem
             return false;
 
         if (_whitelist.IsWhitelistPass(box.Comp.Restricted, item) && !IsAllowed(box, item, out _))
+            return false;
+
+        if (!IsModuleAsIssued(item))
             return false;
 
         return ReagentsAllowed(box, item, null);
@@ -68,6 +85,25 @@ public sealed class SafetyDepositAllowListSystem : EntitySystem
         Dictionary<EntityUid, int> over)
     {
         Walk(box, new Tally(), refused, over);
+    }
+
+    /// <summary>
+    /// Everything inside an item, however deep, that the box refuses. Limits aren't counted: what goes over one is split
+    /// off on deposit.
+    /// </summary>
+    public void FindRefusedInside(Entity<StorageComponent, SafetyDepositAllowListComponent?> box, EntityUid item, List<EntityUid> refused)
+    {
+        WalkNested(box, item, null, refused, null);
+    }
+
+    private EntityUid? FirstRefusedInside(Entity<SafetyDepositAllowListComponent> box, EntityUid item)
+    {
+        if (!TryComp<StorageComponent>(box, out var storage))
+            return null;
+
+        var refused = new List<EntityUid>();
+        FindRefusedInside((box.Owner, storage, box.Comp), item, refused);
+        return refused.Count == 0 ? null : refused[0];
     }
 
     /// <summary>
@@ -141,6 +177,10 @@ public sealed class SafetyDepositAllowListSystem : EntitySystem
         if (allowance.Whitelist == null && allowance.Prototypes.Count == 0)
             return false;
 
+        // A cyborg module only comes in by name, so one nobody has classed can't pass as faction gear.
+        if (allowance.Prototypes.Count == 0 && HasComp<BorgModuleComponent>(item))
+            return false;
+
         if (allowance.Prototypes.Count > 0 && (proto == null || !allowance.Prototypes.Contains(proto.ID)))
             return false;
 
@@ -157,6 +197,13 @@ public sealed class SafetyDepositAllowListSystem : EntitySystem
     private bool ReagentsAllowed(Entity<SafetyDepositAllowListComponent> box, EntityUid item,
         Dictionary<string, FixedPoint2>? excess)
     {
+        // A cyborg module answers for the tools and hands in it, which can't be handed back one by one.
+        foreach (var held in ModuleContents(item))
+        {
+            if (!ReagentsAllowed(box, held, excess))
+                return false;
+        }
+
         if (!TryComp<SolutionContainerManagerComponent>(item, out var manager))
             return true;
 
@@ -291,18 +338,28 @@ public sealed class SafetyDepositAllowListSystem : EntitySystem
         }
     }
 
-    private void WalkNested(Entity<StorageComponent, SafetyDepositAllowListComponent?> box, EntityUid parent, Tally tally,
+    private void WalkNested(Entity<StorageComponent, SafetyDepositAllowListComponent?> box, EntityUid parent, Tally? tally,
         List<EntityUid>? refused, Dictionary<EntityUid, int>? over)
     {
         if (!TryComp<ContainerManagerComponent>(parent, out var manager))
             return;
 
+        TryComp<SecretStashComponent>(parent, out var stash);
         foreach (var container in _container.GetAllContainers(parent, manager))
         {
+            // A plushie's or cake's hidden pocket must be empty: nothing shows that something is in it.
+            if (container == stash?.ItemContainer)
+            {
+                refused?.AddRange(container.ContainedEntities);
+                continue;
+            }
+
+            var issued = IsModuleContainer(parent, container);
             foreach (var nested in container.ContainedEntities)
             {
-                // A hardsuit's helmet belongs to the suit and stays, even where the helmet alone would be refused.
-                if (HasComp<AttachedClothingComponent>(nested) || Keeps(box, nested, tally, over))
+                // A hardsuit's helmet belongs to the suit and stays, even where the helmet alone would be refused. So do a
+                // cyborg module's tools, which Accepts has checked; what is inside those is held to the rules.
+                if (issued || HasComp<AttachedClothingComponent>(nested) || Keeps(box, nested, tally, over))
                     WalkNested(box, nested, tally, refused, over);
                 else
                     refused?.Add(nested);
@@ -310,7 +367,7 @@ public sealed class SafetyDepositAllowListSystem : EntitySystem
         }
     }
 
-    private bool Keeps(Entity<StorageComponent, SafetyDepositAllowListComponent?> box, EntityUid item, Tally tally,
+    private bool Keeps(Entity<StorageComponent, SafetyDepositAllowListComponent?> box, EntityUid item, Tally? tally,
         Dictionary<EntityUid, int>? over)
     {
         if (_whitelist.IsBlacklistPass(box.Comp1.Blacklist, item))
@@ -320,7 +377,7 @@ public sealed class SafetyDepositAllowListSystem : EntitySystem
             return true;
 
         Entity<SafetyDepositAllowListComponent> withList = (box.Owner, allowList);
-        return Accepts(withList, item) && TrySpend(withList, item, tally, over);
+        return Accepts(withList, item) && (tally == null || TrySpend(withList, item, tally, over));
     }
 
     /// <summary>How much of each limit a box's contents use.</summary>

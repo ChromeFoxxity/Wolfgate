@@ -33,7 +33,9 @@ public readonly record struct HealthAnalyzerWoundDiagnostic(
     // window can tell a patient whose organs are back in from one still waiting for them.
     ushort MissingOrgans = 0,
     // WOLFGATE(Wolfmed): INFECTION: the part's own infection, which travels towards the torso with no wound on it.
-    WolfmedInfectionStage PartInfection = WolfmedInfectionStage.None)
+    WolfmedInfectionStage PartInfection = WolfmedInfectionStage.None,
+    // WOLFGATE(Wolfmed): acid is still on the skin here, so the chemical burn's rinse step is not done.
+    bool Residue = false)
 {
     // WOLFGATE(Wolfmed) START: the W1, W5, W6 and INFECTION findings count as findings too.
     // public bool HasFindings =>
@@ -82,6 +84,9 @@ public sealed class HealthAnalyzerWoundDiagnostics
 
     /// <summary>The patient has a tail, so the groin is a zone of its own.</summary>
     public bool Tailed;
+
+    /// <summary>The parts this body should have and doesn't, head to foot.</summary>
+    public List<Content.Shared._WG.LimbTargeting.WGMissingLimb> Missing = new();
     // WOLFGATE END
 
     // WOLFGATE(Wolfmed) START: W5, CONSC, BRAIN and M1a body-level readouts beside the parts.

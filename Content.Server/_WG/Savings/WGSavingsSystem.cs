@@ -14,20 +14,23 @@ using Content.Shared.Database;
 using Content.Shared.GameTicking;
 using Content.Shared.Mind;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Preferences;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
+using Content.Shared._WG.BankLedger;
 
 namespace Content.Server._WG.Savings;
 
 /// <summary>
 /// Moves money between a character's bank and the player's savings at an ATM, and pays savings interest at round end.
 /// </summary>
-public sealed class WGSavingsSystem : EntitySystem
+public sealed partial class WGSavingsSystem : EntitySystem
 {
     [Dependency] private BankSystem _bank = default!;
+    [Dependency] private Content.Server._WG.BankLedger.WGBankLedgerSystem _bankLedger = default!;
     [Dependency] private MonoCoinsManager _coins = default!;
     [Dependency] private ISharedPlayerManager _players = default!;
     [Dependency] private PopupSystem _popup = default!;
@@ -61,6 +64,8 @@ public sealed class WGSavingsSystem : EntitySystem
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnCleanup);
     }
 
+    [Dependency] private Content.Server._WG.SideServer.WGSideServerManager _side = default!;
+
     private void OnTransfer(EntityUid uid, BankATMComponent component, WGSavingsTransferMessage args)
     {
         if (args.Actor is { Valid: true } player)
@@ -78,6 +83,12 @@ public sealed class WGSavingsSystem : EntitySystem
     {
         if (!_players.TryGetSessionByEntity(player, out var session))
             return;
+
+        if (_side.IsSide)
+        {
+            Deny(atm, player, "wg-side-only-main");
+            return;
+        }
 
         if (HasComp<IronmanComponent>(player))
         {
@@ -122,6 +133,18 @@ public sealed class WGSavingsSystem : EntitySystem
                 return;
             }
 
+            if (toSavings && TryGetCharacter(user, out _, out var profile)
+                && WGStartingMoney.Movable(profile, bank.Balance) is var movable && amount > movable)
+            {
+                _popup.PopupEntity(Loc.GetString("wg-savings-error-starting",
+                    ("held", BankSystemExtensions.ToSpesoString(HumanoidCharacterProfile.DefaultBalance)),
+                    ("minutes", WGStartingMoney.Left(profile)),
+                    ("room", BankSystemExtensions.ToSpesoString(movable))), player, player);
+                if (atm is { } held)
+                    _audio.PlayPvs(held.Comp.ErrorSound, held);
+                return;
+            }
+
             if (!toSavings && amount > int.MaxValue - bank.Balance)
             {
                 Deny(atm, player, "wg-savings-error-bank-full");
@@ -129,11 +152,12 @@ public sealed class WGSavingsSystem : EntitySystem
             }
 
             var limits = _prototype.Index(WGSavingsInterestPrototype.Default);
-            if (toSavings && amount > limits.Room(savings))
+            var room = limits.Room(savings + _coins.SavingsHold(user));
+            if (toSavings && amount > room)
             {
                 _popup.PopupEntity(Loc.GetString("wg-savings-error-full",
                     ("max", BankSystemExtensions.ToSpesoString(limits.MaxBalance)),
-                    ("room", BankSystemExtensions.ToSpesoString(limits.Room(savings)))), player, player);
+                    ("room", BankSystemExtensions.ToSpesoString(room))), player, player);
                 if (atm is { } full)
                     _audio.PlayPvs(full.Comp.ErrorSound, full);
                 return;
@@ -143,7 +167,11 @@ public sealed class WGSavingsSystem : EntitySystem
             var before = bank.Balance;
             if (toSavings)
             {
-                if (!_bank.TryBankWithdraw(player, amount))
+                bool moved;
+                using (_bankLedger.Reason(WGBankLedgerKind.Savings))
+                    moved = _bank.TryBankWithdraw(player, amount);
+
+                if (!moved)
                 {
                     Deny(atm, player, "bank-atm-menu-transaction-denied");
                     return;
@@ -156,7 +184,11 @@ public sealed class WGSavingsSystem : EntitySystem
                 saved = _coins.AddMonoCoinsAsync(user, -amount);
 
                 // Taxed like any deposit: what the tax takes goes straight back to savings.
-                if (!_bank.TryBankDeposit(player, amount))
+                bool moved;
+                using (_bankLedger.Reason(WGBankLedgerKind.Savings))
+                    moved = _bank.TryBankDeposit(player, amount);
+
+                if (!moved)
                 {
                     await saved;
                     await _coins.AddMonoCoinsAsync(user, amount);
@@ -241,6 +273,10 @@ public sealed class WGSavingsSystem : EntitySystem
     /// </summary>
     public void PayRoundInterest()
     {
+        // The main server pays it, or two servers would pay twice.
+        if (_side.IsSide)
+            return;
+
         if (!_prototype.TryIndex(WGSavingsInterestPrototype.Default, out var interest))
         {
             Log.Error($"No {nameof(WGSavingsInterestPrototype)} {WGSavingsInterestPrototype.Default}; no savings interest paid.");
@@ -273,7 +309,8 @@ public sealed class WGSavingsSystem : EntitySystem
     {
         try
         {
-            var earned = interest.InterestOn(await _coins.GetMonoCoinsBalanceAsync(user));
+            var available = await _coins.GetMonoCoinsBalanceAsync(user);
+            var earned = interest.InterestOn(available + _coins.SavingsHold(user));
             if (earned <= 0)
                 return;
 

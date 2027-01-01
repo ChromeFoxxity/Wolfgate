@@ -1,5 +1,7 @@
 # Ship shields
 
+Shields for ships: their shape and look, how they take hits, and how the helm and the gunner work them.
+
 The gunnery console carries a simplified shield control on its right side: the bearing dial, raise/lower, arc, shunt
 power and heat, with none of the helm page's detail. It only shows while the ship has a shield generator. A
 gunner at a powered, anchored console they can access may work the shields of the ship it sits on
@@ -20,7 +22,9 @@ normal faction protection after leaving an escort formation.
 
 FTL spool-up immediately lowers shields on the departing ship and docked ships travelling with it. Deployment remains locked through travel, arrival and the full jump cooldown, including manual and admin deployment attempts. Normal power, recharge and manual-switch rules resume when FTL ends; the lockout does not reset shield damage or recharge progress. The helm and generator Shields panels show the FTL lockout while it applies.
 
-Hull collisions spend the impacted ship's remaining shield capacity before damaging its hull. Absorption uses the existing collision energy-to-damage conversion and current local shunt strength; unpowered sectors and exhausted or offline fields let impact damage through. Each ship pays for its own protection, and excess energy reaches the hull when capacity runs out. The shield never becomes a solid barrier: normal hull contact, slowdown and occupant inertia remain. Absorbed collisions trigger the same localized, damage-scaled shield shimmer and rate-limited impact sound as weapons. Collision depletion immediately drops the field; a ship generator then waits out its overload like any other collapse, an outpost generator recovers by the upstream recharge/overload rules.
+Each hull pays for its own collision protection. At a closing speed of 8 m/s or more, the ship moving faster along the contact normal can shield at most half its impact energy. Equal head-on speeds give both ships that limit. Sideways motion does not count. A deflector can absorb at most a quarter of any hull impact, including when ramming. The limits do not stack.
+
+Shunting still leaves weak or open sectors, but a reinforced arc gives no extra protection against hull impacts. Only the energy actually absorbed costs shield capacity, at the same conversion as damage at the impact center. The rest reaches the hull. Normal contact, slowdown, occupant inertia, impact effects and overload rules still apply. Lattice and Pyramid attacks use `AbsorbWolfgateFieldHit` and keep full directional scaling.
 
 Healthy shields use the generator's configured shield colour for their faint edge and readable idle hexes, including radar outlines. Damage blends that colour through amber to red; local impact heat reddens both the surface and hex lattice while untouched areas retain the overall health colour. The helm shows the same condition as a heat gauge that fills and reddens as the generator heats. The field becomes more visible as health drops, and smooth traveling shimmer crests brighten it briefly. Hits reveal the surface and nearby hexes with a bright white flash confined to the impact zone. Traveling ripples brighten the shield in its health colour, followed by a broader red wake. Impact brightness and size scale with absorbed damage relative to full generator capacity, including explosive/EMP damage, hitscan modifiers and shunting. Small hits create compact dim patches and shorter ripples; hits consuming at least 5% of capacity reach the full visual response. The lower of the overload and power limits determines capacity, so stronger generators react less to the same round. Full-strength ripples travel for four seconds at 22 tiles per second; sustained fire leaves a brighter red patch that cools gradually over a sixteen-second lifetime. Untouched healthy surfaces remain faint without hiding the idle hex lattice. Surface and hex opacity are sampled separately without rebuilding meshes. Each vertex blends four cached samples to prevent square impact-lighting patches.
 
@@ -48,7 +52,11 @@ The field is a map-parented body that follows its hull, so its edges sit in the 
 
 For tuning, `WGShipDuelTest` (explicit; run it with `test.ps1 -Where "class == 'Content.IntegrationTests.Tests._WG.ShipShields.WGShipDuelTest'"`) sets two real hulls nose to nose, fires every gun they carry with their own ammo, follows the NPC vent rule and writes each ship's heat, collapses, vents and gun locks to `test_results/integration/ship_duels`.
 
-The MD-10 Parasol (`WGShieldGeneratorDeflector`, sold as a flatpack by the FlatpackVend, the FlatpackVend Premium and the systems broker) is a deflector: a white field with the MS-100's capacity on a fifth of its power. `WGShipShieldDeflectorComponent` on the generator makes the field slow solid rounds instead of stopping them (`ShipShieldsSystem.Deflector.cs`). A round loses `reduction` (70% on the Parasol) of its projectile damage and explosive intensity at the perimeter, the emitter is charged for what was removed, and the round carries on to the hull with its shooter and warhead intact; it is slowed once per field. Projectiles on the component's `stopped` list, and everything inheriting from them (missiles, rockets, energy bolts), are absorbed as by any shield, as are hitscan beams and hull collisions. A new upstream energy or missile projectile needs adding to that list, or it passes at the deflector's reduced damage. The component's `maxArc` (180 degrees on the Parasol) caps the field's width: while such an emitter holds the field, requests are clamped to that arc at full concentration, so nothing outside the arc is protected, and a ship whose allocation was never set starts with the whole arc facing forward. Narrower arcs and any bearing remain available.
+The MD-10 Parasol (`WGShieldGeneratorDeflector`, sold as a flatpack by the FlatpackVend, the FlatpackVend Premium and the systems broker) is a deflector: a white field with the MS-100's capacity on a fifth of its power. `WGShipShieldDeflectorComponent` on the generator makes the field slow solid rounds instead of stopping them (`ShipShieldsSystem.Deflector.cs`). A round loses `reduction` (70% on the Parasol) of its projectile damage and explosive intensity at the perimeter, the emitter is charged for what was removed, and the round carries on to the hull with its shooter and warhead intact; it is slowed once per field. Projectiles on the component's `stopped` list, and everything inheriting from them (missiles, rockets, energy bolts), are absorbed as by any shield, as are hitscan beams. Hull impacts have the deflector limit above. A new upstream energy or missile projectile needs adding to that list, or it passes at the deflector's reduced damage. The component's `maxArc` (180 degrees on the Parasol) caps the field's width: while such an emitter holds the field, requests are clamped to that arc at full concentration, so nothing outside the arc is protected, and a ship whose allocation was never set starts with the whole arc facing forward. Narrower arcs and any bearing remain available.
+
+The MC-150 Rampart (`WGShieldGeneratorUnarmed`, sold as a flatpack by both FlatpackVends) is a shield for ships without guns: 40000 capacity against the MS-100's 30000, with the Parasol's thrust and turning costs. `WGShipShieldUnarmedComponent` holds its field down while anything with a gun is bolted to the hull, ship mining lasers and sentry turrets included (`ShipShieldsSystem.Unarmed.cs`). A gun bolted down under a raised field drops it within half a second and tells the generator's room and the ship's consoles; the shield panels show why the field is down. Loose, boxed and hand-held guns don't count, nor do guns on a docked ship.
+
+A player can dim the field for themselves with **Shield Brightness** in Options > Wolfgate > Graphics (`wg.ship_shield_brightness`, client only). It scales the fill, the hex pattern and the impact glow, and below full strength the field's edge is outlined, so it can still be seen at 0.
 
 Generator startup and shutdown use the supplied `shield_on` and `shield_off` recordings, converted to mono Ogg at their original pitch. Startup and shutdown share a five-second per-hull cooldown, including across generator replacement, so rapid toggling cannot stack or queue transition sounds.
 
@@ -73,6 +81,7 @@ The impact bank is generated by `Tools/_WG/ShipShields/synthesize_impacts.py` us
 - [`Content.Server/_WG/ShipShields/ShipShieldsSystem.Heat.cs`](ShipShieldsSystem.Heat.cs)
 - [`Content.Server/_WG/ShipShields/ShipShieldsSystem.Hitscan.cs`](ShipShieldsSystem.Hitscan.cs)
 - [`Content.Server/_WG/ShipShields/ShipShieldsSystem.Lifecycle.cs`](ShipShieldsSystem.Lifecycle.cs)
+- [`Content.Server/_WG/ShipShields/ShipShieldsSystem.Modules.cs`](ShipShieldsSystem.Modules.cs)
 - [`Content.Server/_WG/ShipShields/ShipShieldsSystem.Pvs.cs`](ShipShieldsSystem.Pvs.cs)
 - [`Content.Server/_WG/ShipShields/ShipShieldsSystem.Radar.cs`](ShipShieldsSystem.Radar.cs)
 - [`Content.Server/_WG/ShipShields/ShipShieldsSystem.Recovery.cs`](ShipShieldsSystem.Recovery.cs)
@@ -80,6 +89,7 @@ The impact bank is generated by `Tools/_WG/ShipShields/synthesize_impacts.py` us
 - [`Content.Server/_WG/ShipShields/ShipShieldsSystem.Stats.cs`](ShipShieldsSystem.Stats.cs)
 - [`Content.Server/_WG/ShipShields/ShipShieldsSystem.Transitions.cs`](ShipShieldsSystem.Transitions.cs)
 - [`Content.Server/_WG/ShipShields/ShipShieldsSystem.TriggerCollisions.cs`](ShipShieldsSystem.TriggerCollisions.cs)
+- [`Content.Server/_WG/ShipShields/ShipShieldsSystem.Unarmed.cs`](ShipShieldsSystem.Unarmed.cs)
 - [`Content.Server/_WG/ShipShields/ShipShieldsSystem.Vent.cs`](ShipShieldsSystem.Vent.cs)
 - [`Content.Server/_WG/ShipShields/ShipShieldsSystem.Wolfgate.cs`](ShipShieldsSystem.Wolfgate.cs)
 - [`Content.Server/_WG/ShipShields/ShuttleConsoleSystem.Shunting.cs`](ShuttleConsoleSystem.Shunting.cs)
@@ -89,6 +99,7 @@ The impact bank is generated by `Tools/_WG/ShipShields/synthesize_impacts.py` us
 - [`Content.Server/_WG/ShipShields/WGShipFireHeatComponent.cs`](WGShipFireHeatComponent.cs)
 - [`Content.Server/_WG/ShipShields/WGShipGunHeatComponent.cs`](WGShipGunHeatComponent.cs)
 - [`Content.Server/_WG/ShipShields/WGShipHeatComponent.cs`](WGShipHeatComponent.cs)
+- [`Content.Server/_WG/ShipShields/WGShipHeatFullEvent.cs`](WGShipHeatFullEvent.cs)
 - [`Content.Server/_WG/ShipShields/WGShipShieldAttackedEvent.cs`](WGShipShieldAttackedEvent.cs)
 - [`Content.Server/_WG/ShipShields/WGShipShieldCostComponent.cs`](WGShipShieldCostComponent.cs)
 - [`Content.Server/_WG/ShipShields/WGShipShieldCVars.cs`](WGShipShieldCVars.cs)
@@ -99,6 +110,7 @@ The impact bank is generated by `Tools/_WG/ShipShields/synthesize_impacts.py` us
 - [`Content.Server/_WG/ShipShields/WGShipShieldProjectileRayHitEvent.cs`](WGShipShieldProjectileRayHitEvent.cs)
 - [`Content.Server/_WG/ShipShields/WGShipShieldShuntSystem.cs`](WGShipShieldShuntSystem.cs)
 - [`Content.Server/_WG/ShipShields/WGShipShieldShuntSystem.Toggle.cs`](WGShipShieldShuntSystem.Toggle.cs)
+- [`Content.Server/_WG/ShipShields/WGShipShieldUnarmedComponent.cs`](WGShipShieldUnarmedComponent.cs)
 
 ### Shared
 
@@ -106,6 +118,7 @@ The impact bank is generated by `Tools/_WG/ShipShields/synthesize_impacts.py` us
 - [`Content.Shared/_WG/ShipShields/WGShipMissileComponent.cs`](../../../Content.Shared/_WG/ShipShields/WGShipMissileComponent.cs)
 - [`Content.Shared/_WG/ShipShields/WGShipOverloadedComponent.cs`](../../../Content.Shared/_WG/ShipShields/WGShipOverloadedComponent.cs)
 - [`Content.Shared/_WG/ShipShields/WGShipShieldDeflectorComponent.cs`](../../../Content.Shared/_WG/ShipShields/WGShipShieldDeflectorComponent.cs)
+- [`Content.Shared/_WG/ShipShields/WGShipShieldDisplayCVars.cs`](../../../Content.Shared/_WG/ShipShields/WGShipShieldDisplayCVars.cs)
 - [`Content.Shared/_WG/ShipShields/WGShipShieldEffects.cs`](../../../Content.Shared/_WG/ShipShields/WGShipShieldEffects.cs)
 - [`Content.Shared/_WG/ShipShields/WGShipShieldGeneratorStats.cs`](../../../Content.Shared/_WG/ShipShields/WGShipShieldGeneratorStats.cs)
 - [`Content.Shared/_WG/ShipShields/WGShipShieldGeometry.cs`](../../../Content.Shared/_WG/ShipShields/WGShipShieldGeometry.cs)
@@ -173,6 +186,7 @@ The impact bank is generated by `Tools/_WG/ShipShields/synthesize_impacts.py` us
 - [`Content.IntegrationTests/Tests/_WG/ShipShields/WGShipShieldStatsLayoutTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ShipShields/WGShipShieldStatsLayoutTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/ShipShields/WGShipShieldToggleKeyTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ShipShields/WGShipShieldToggleKeyTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/ShipShields/WGShipShieldTransitionTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ShipShields/WGShipShieldTransitionTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/ShipShields/WGShipShieldUnarmedTest.cs`](../../../Content.IntegrationTests/Tests/_WG/ShipShields/WGShipShieldUnarmedTest.cs)
 
 ### Unit tests
 
@@ -189,12 +203,14 @@ The impact bank is generated by `Tools/_WG/ShipShields/synthesize_impacts.py` us
 - [`Resources/Prototypes/_WG/ShipShields/effects.yml`](../../../Resources/Prototypes/_WG/ShipShields/effects.yml)
 - [`Resources/Prototypes/_WG/ShipShields/Shaders/shaders.yml`](../../../Resources/Prototypes/_WG/ShipShields/Shaders/shaders.yml)
 - [`Resources/Prototypes/_WG/ShipShields/sounds.yml`](../../../Resources/Prototypes/_WG/ShipShields/sounds.yml)
+- [`Resources/Prototypes/_WG/ShipShields/unarmed.yml`](../../../Resources/Prototypes/_WG/ShipShields/unarmed.yml)
 
 ### Localization
 
 - [`Resources/Locale/en-US/_WG/ShipShields/clientstats.ftl`](../../../Resources/Locale/en-US/_WG/ShipShields/clientstats.ftl)
 - [`Resources/Locale/en-US/_WG/ShipShields/shunting.ftl`](../../../Resources/Locale/en-US/_WG/ShipShields/shunting.ftl)
 - [`Resources/Locale/en-US/_WG/ShipShields/stats.ftl`](../../../Resources/Locale/en-US/_WG/ShipShields/stats.ftl)
+- [`Resources/Locale/en-US/_WG/ShipShields/unarmed.ftl`](../../../Resources/Locale/en-US/_WG/ShipShields/unarmed.ftl)
 
 ### Textures
 
@@ -289,7 +305,9 @@ The impact bank is generated by `Tools/_WG/ShipShields/synthesize_impacts.py` us
 - [`Resources/keybinds.yml`](../../../Resources/keybinds.yml)
   - shield and vent hotkeys while piloting
   - Descend moves from F to G, since F raises the shields at the helm
-- [`Resources/Prototypes/_Mono/Catalogs/VendingMachines/Inventories/flatpackvendpremium.yml`](../../../Resources/Prototypes/_Mono/Catalogs/VendingMachines/Inventories/flatpackvendpremium.yml): the Parasol deflector is an off-the-shelf fitting
+- [`Resources/Prototypes/_Mono/Catalogs/VendingMachines/Inventories/flatpackvendpremium.yml`](../../../Resources/Prototypes/_Mono/Catalogs/VendingMachines/Inventories/flatpackvendpremium.yml)
+  - the Parasol deflector is an off-the-shelf fitting
+  - the Rampart, a shield for ships without guns
 - [`Resources/Prototypes/_Mono/Entities/SpaceArtillery/SpaceArtillery/Energy/launcher.yml`](../../../Resources/Prototypes/_Mono/Entities/SpaceArtillery/SpaceArtillery/Energy/launcher.yml): point defence fires fast at missiles, so each beam barely heats the ship
 - [`Resources/Prototypes/_Mono/Entities/SpaceArtillery/SpaceArtillery/Kinetic/projectiles.yml`](../../../Resources/Prototypes/_Mono/Entities/SpaceArtillery/SpaceArtillery/Kinetic/projectiles.yml)
   - intercept artillery payloads at the shield perimeter
@@ -317,6 +335,8 @@ The impact bank is generated by `Tools/_WG/ShipShields/synthesize_impacts.py` us
   - the hull's own heat capacity adds to the generator's (Mono: 65000)
   - a ship-sized wait, and the field returns with its heat left (Mono: 80)
 - [`Resources/Prototypes/_Mono/Shipyard/VG/leviathan.yml`](../../../Resources/Prototypes/_Mono/Shipyard/VG/leviathan.yml): its broadside guns heat the hull at 15% of their damage, as the RAC-30 and AC-35 do
-- [`Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/flatpackvend.yml`](../../../Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/flatpackvend.yml): the Parasol deflector is an off-the-shelf fitting
+- [`Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/flatpackvend.yml`](../../../Resources/Prototypes/_NF/Catalog/VendingMachines/Inventories/flatpackvend.yml)
+  - the Parasol deflector is an off-the-shelf fitting
+  - the Rampart, a shield for ships without guns
 
 <!-- WOLFGATE-GENERATED END -->

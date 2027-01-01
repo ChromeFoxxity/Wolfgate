@@ -7,7 +7,7 @@ using Robust.Shared.Prototypes;
 namespace Content.Client._WG.Billiards.UI;
 
 /// <summary>A row of billiard balls drawn with the ball shader, such as a player's group.</summary>
-public sealed class BilliardsBallRow : Control
+public sealed partial class BilliardsBallRow : Control
 {
     private const float Radius = BilliardsSimulation.BallRadius;
 
@@ -28,7 +28,7 @@ public sealed class BilliardsBallRow : Control
 
         _shader = _prototype.Index(Shader).InstanceUnique();
         _shader.SetParameter("origin", Vector2.Zero);
-        _shader.SetParameter("flipped", 1f);
+        _shader.SetParameter("flipped", 0f); // y is up on screen rects too; flipped, the balls are lit from below
         _shader.SetParameter("cuePull", -1f);
         _shader.SetParameter("guideLength", 0f);
         _shader.SetParameter("meterPower", -1f);

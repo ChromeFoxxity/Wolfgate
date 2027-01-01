@@ -17,7 +17,7 @@ namespace Content.Client._WG.Billiards;
 /// Replays shots on every billiards table and draws the balls: on the table's own sprite when it has a balls layer,
 /// and in the game window.
 /// </summary>
-public sealed class BilliardsTableSystem : SharedBilliardsTableSystem
+public sealed partial class BilliardsTableSystem : SharedBilliardsTableSystem
 {
     public const float Apron = 0.175f;
 
@@ -29,6 +29,7 @@ public sealed class BilliardsTableSystem : SharedBilliardsTableSystem
     public static readonly Vector2 SpriteSize = new(TableLength, TableLength + Apron);
 
     private static readonly ProtoId<ShaderPrototype> Shader = "WGBilliardsBalls";
+    private static readonly Quaternion HalfTurn = new(0f, 0f, 1f, 0f);
     private static readonly Vector2 Hidden = new(-10f, -10f);
     private static readonly Vector2 Felt = new(BilliardsSimulation.Length, BilliardsSimulation.Width);
     private static readonly Vector2 SpriteExtent = Felt + new Vector2(SpriteMargin * 2f);
@@ -128,14 +129,17 @@ public sealed class BilliardsTableSystem : SharedBilliardsTableSystem
     }
 
     /// <summary>
-    /// Whether the table is seen upside down: it faces away from its default on screen, so the window turns its view
-    /// half a turn to match. A table seen sideways, or a multi-piece table whose art doesn't turn, keeps the window
-    /// unturned.
+    /// Whether the table is seen upside down: it faces away from its default on screen, so the window turns its balls
+    /// and cue half a turn to match. A table seen sideways, or a one-piece decor table, keeps the window unturned.
     /// </summary>
     public bool IsSeenUpsideDown(EntityUid uid)
     {
-        if (_displays.TryGetValue(uid, out var display) && display.Decor)
+        if (_displays.TryGetValue(uid, out var display)
+            && display.Decor
+            && !(TryComp(uid, out WGBilliardsTableComponent? table) && table.MultiTile))
+        {
             return false;
+        }
 
         return (_transform.GetWorldRotation(uid) + _eye.CurrentEye.Rotation).GetCardinalDir() == Direction.North;
     }
@@ -146,17 +150,34 @@ public sealed class BilliardsTableSystem : SharedBilliardsTableSystem
         return balls != null;
     }
 
+    /// <summary>
+    /// Sets a shader to draw a table's balls and cue at the given places. With <paramref name="upsideDown"/> those are
+    /// already half a turn round, and each ball's spin is turned to match.
+    /// </summary>
     public bool TryApplyShader(EntityUid uid,
         ShaderInstance shader,
         Vector2[] balls,
         Vector2 direction,
         float pull,
-        float guide)
+        float guide,
+        bool upsideDown)
     {
         if (!_displays.TryGetValue(uid, out var display))
             return false;
 
         ApplyShader(display, shader, balls, direction, pull, guide);
+        if (!upsideDown)
+            return true;
+
+        for (var ball = 0; ball < BilliardsSimulation.BallCount; ball++)
+        {
+            var spin = HalfTurn * display.Spins[ball];
+            display.TurnedSpinAxis[ball] = new Vector2(spin.X, spin.Y);
+            display.TurnedSpinTurn[ball] = new Vector2(spin.Z, spin.W);
+        }
+
+        shader.SetParameter("spinAxis", display.TurnedSpinAxis);
+        shader.SetParameter("spinTurn", display.TurnedSpinTurn);
         return true;
     }
 
@@ -392,6 +413,11 @@ public sealed class BilliardsTableSystem : SharedBilliardsTableSystem
         public readonly Quaternion[] Spins = new Quaternion[BilliardsSimulation.BallCount];
         public readonly Vector2[] SpinAxis = new Vector2[BilliardsSimulation.BallCount];
         public readonly Vector2[] SpinTurn = new Vector2[BilliardsSimulation.BallCount];
+
+        /// <summary>The spins half a turn round, for a window showing the table upside down.</summary>
+        public readonly Vector2[] TurnedSpinAxis = new Vector2[BilliardsSimulation.BallCount];
+        public readonly Vector2[] TurnedSpinTurn = new Vector2[BilliardsSimulation.BallCount];
+
         public ShaderInstance? Shader;
         public int Layer;
 

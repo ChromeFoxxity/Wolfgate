@@ -66,12 +66,20 @@ public sealed class BioAdminCommandTest
         var proto = server.ResolveDependency<IPrototypeManager>();
         var bio = server.System<WGBioAugmentSystem>();
         var map = await pair.CreateTestMap();
+        var player = pair.Player!;
+        // The grant checks the saved slot as well as the body. A random profile can be synthetic.
+        var prefs = server.ResolveDependency<IServerPreferencesManager>();
+        Task save = default!;
+        await server.WaitPost(() => save = prefs.SetProfile(player.UserId, 0,
+            HumanoidCharacterProfile.DefaultWithSpecies("Human")));
+        await PoolManager.WaitUntil(server, () => save.IsCompleted, 300);
+        await save;
+
         await server.WaitAssertion(() =>
         {
             var mob = entities.SpawnAtPosition("MobHuman", map.GridCoords);
             const string name = "Alex Morgan";
             server.System<MetaDataSystem>().SetEntityName(mob, name);
-            var player = pair.Player!;
             var hardware = server.System<WGAugmentSystem>();
             server.PlayerMan.SetAttachedEntity(player, mob);
             void Deploy(EntityUid body) =>
@@ -165,7 +173,8 @@ public sealed class BioAdminCommandTest
     [Test]
     public async Task SeparateEventAndSavedChanges()
     {
-        await using var pair = await PoolManager.GetServerClient(new PoolSettings { InLobby = true });
+        // Dirty: the character deployed here stays on record, and the next lobby test's orders for its slot would be refused.
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { InLobby = true, Dirty = true });
         var server = pair.Server;
         var client = pair.Client;
         var entities = server.EntMan;
@@ -221,7 +230,7 @@ public sealed class BioAdminCommandTest
             Assert.That(hardware.SaveBody(user, played, mob), Is.Null);
             Assert.That(bio.CaptureDna(mob), Is.EqualTo(Stored().BioAugments));
             Assert.That(entities.GetComponent<WGBioStatusComponent>(mob).State, Is.Empty);
-            var kit = entities.SpawnEntity("WGAutosurgeonPainEditor", map.GridCoords);
+            var kit = entities.SpawnAttachedTo("WGAutosurgeonPainEditor", map.GridCoords);
             var component = entities.GetComponent<AutoSurgeonComponent>(kit);
             var surgeon = server.System<AutoSurgeonSystem>();
             Assert.That(surgeon.WgRefusesHost((kit, component), mob, mob), Is.True);

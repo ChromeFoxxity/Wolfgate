@@ -3,6 +3,7 @@ using Content.Shared._Mono.Shipyard;
 using Content.Shared._NF.Shipyard.Prototypes;
 using Content.Shared.Preferences;
 using Robust.Shared.Player;
+using Content.Shared._WG.BankLedger;
 
 namespace Content.Server._WG.RoundSetup;
 
@@ -40,7 +41,7 @@ public sealed partial class WGShipScenarioSystem
         if (scenario.Paid > 0)
             return scenario.Buyer?.UserId == host.UserId && scenario.Paid == vessel.Price &&
                 scenario.Receipts.Count == contributions.Count && contributions.All(part =>
-                    scenario.Receipts.Contains(new PendingRefund(part.Player.UserId, part.Slot, part.Amount)));
+                    scenario.Receipts.Contains(new PendingRefund(part.Player.UserId, part.Slot, part.Amount, vessel.Name)));
         foreach (var part in contributions)
         {
             reason = "wg-round-setup-ship-bank-unavailable";
@@ -65,6 +66,8 @@ public sealed partial class WGShipScenarioSystem
             reason = capReason;
             return false;
         }
+        // The bank ledger names each payment after the ship, as its receipt does any refund (#1347).
+        using var ledgerReason = _bankLedger.Reason(WGBankLedgerKind.CrewPayment, vessel.Name);
         foreach (var part in contributions)
         {
             var preferences = _preferences.GetPreferences(part.Player.UserId);
@@ -75,11 +78,21 @@ public sealed partial class WGShipScenarioSystem
                 RefundPayments(scenario);
                 return false;
             }
-            scenario.Receipts.Add(new PendingRefund(part.Player.UserId, part.Slot, part.Amount));
+            scenario.Receipts.Add(new PendingRefund(part.Player.UserId, part.Slot, part.Amount, vessel.Name));
             scenario.Paid += part.Amount;
         }
         scenario.Buyer = host;
         return true;
+    }
+
+    /// <summary>Tells the round-end summary what each member paid for a purchase that has gone through.</summary>
+    public void ReportCrewPayments(int lobbyId)
+    {
+        if (!_scenarios.TryGetValue(lobbyId, out var scenario))
+            return;
+        var summary = EntityManager.System<Content.Server._NF.GameRule.NFAdventureRuleSystem>();
+        foreach (var receipt in scenario.Receipts)
+            summary.WgNoteCrewPayment(receipt.User, receipt.Slot, receipt.Amount);
     }
 
     /// <summary>Refunds each original character once, retaining unavailable accounts in the retry queue.</summary>

@@ -113,14 +113,27 @@ namespace Content.Client.Entry
             _prototypeManager.RegisterIgnore("holiday");
             _prototypeManager.RegisterIgnore("htnCompound");
             _prototypeManager.RegisterIgnore("htnPrimitive");
+            _prototypeManager.RegisterIgnore("wgShardKind"); // WOLFGATE(Shards): kinds of zones are server-only
+            // WOLFGATE(Numob) START: numob prototypes are server-only
+            _prototypeManager.RegisterIgnore("mobFamily");
+            _prototypeManager.RegisterIgnore("mobConvertRoots");
+            _prototypeManager.RegisterIgnore("mobTrait");
+            _prototypeManager.RegisterIgnore("mobNeed");
+            _prototypeManager.RegisterIgnore("mobWeaponKit");
+            _prototypeManager.RegisterIgnore("mobHazardSet");
+            _prototypeManager.RegisterIgnore("mobPlaceKind");
+            _prototypeManager.RegisterIgnore("mobDifficultyTier");
+            // WOLFGATE END
             _prototypeManager.RegisterIgnore("gameMap");
             _prototypeManager.RegisterIgnore("gameMapPool");
+            _prototypeManager.RegisterIgnore("wgHubForm"); // WOLFGATE(PlanetCities): only the server plans hubs
             _prototypeManager.RegisterIgnore("lobbyBackground");
             _prototypeManager.RegisterIgnore("gamePreset");
             _prototypeManager.RegisterIgnore("noiseChannel");
             _prototypeManager.RegisterIgnore("playerConnectionWhitelist");
             _prototypeManager.RegisterIgnore("spaceBiome");
             _prototypeManager.RegisterIgnore("worldgenConfig");
+            _prototypeManager.RegisterIgnore("wgLandShape"); // WOLFGATE(Shapes): only the server lays land
             _prototypeManager.RegisterIgnore("gcQueue");
             _prototypeManager.RegisterIgnore("gameRule");
             _prototypeManager.RegisterIgnore("worldSpell");
@@ -177,7 +190,9 @@ namespace Content.Client.Entry
             _chatManager.Initialize();
             _clientPreferencesManager.Initialize();
             _clientConsentManager.Initialize(); // WOLFGATE(Genitals): consent system
+            IoCManager.Resolve<_WG.JoinSteps.LeaveManager>().Initialize(); // WOLFGATE(JoinSteps): register the leaving message
             IoCManager.Resolve<_WG.JoinProgress.JoinProgressManager>().Initialize(); // WOLFGATE(JoinProgress): register the download size message
+            IoCManager.Resolve<_WG.Reconnect.ReconnectManager>().Initialize(); // WOLFGATE(Reconnect): before the connect screen, which reads its plan
             IoCManager.Resolve<_WG.JoinQueue.JoinQueueManager>().Initialize(); // WOLFGATE(JoinQueue): register the queue message
             IoCManager.Resolve<_WG.GameHub.WGGameDataManager>().Initialize(); // WOLFGATE(GameHub): register the game data transfer
             IoCManager.Resolve<_WG.MameArcade.MameArcadeNetManager>().Initialize(); // WOLFGATE(MameArcade): register the 2-player input message

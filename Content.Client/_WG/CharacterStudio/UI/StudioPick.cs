@@ -45,4 +45,10 @@ public enum StudioMode : byte
 
     /// <summary>Moves the human frame on a large canvas.</summary>
     Frame,
+
+    /// <summary>Picks organs and the parts they go in.</summary>
+    Organs,
+
+    /// <summary>Changes nothing, where there is nothing to change or the room is only for looking.</summary>
+    Look,
 }

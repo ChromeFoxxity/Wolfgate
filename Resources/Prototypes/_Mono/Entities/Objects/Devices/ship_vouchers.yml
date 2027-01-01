@@ -114,8 +114,10 @@
     - Calypso
     - Dagger
     - Fracture
-    # WOLFGATE(Shipyard) START: new WG TSF T1 Ships
+    # WOLFGATE(Shipyard) START: New WG TSF T1 Ships
+    - WGSolarInterceptor1
     - WGCauterizer
+    - WGTSFMCLongma
     # WOLFGATE END
 
 - type: entity

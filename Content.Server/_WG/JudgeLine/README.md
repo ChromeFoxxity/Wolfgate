@@ -7,14 +7,15 @@ pays `wg.judgeline.fee` (50,000) to call a Caelestinus judge ship to an emergenc
 exemption: a caller on a station, owing the Bench, barred for hoaxes or on cooldown is refused.
 
 `WGJudgeLineSystem` queues calls for up to `wg.judgeline.responders` responders. A dispatched responder
-(`WGEncounterJudgeResponder`: Hornet, Lightning, Petra or Roswell with a pilot, gunner, paramedic and two guards)
+(`WGEncounterJudgeResponder`: Hornet, Lightning or Petra with a pilot, gunner, paramedic and two guards)
 drops out of FTL `arrival_distance` from the caller after `dispatch_delay`, pinned so the encounter system leaves it
 alone. On arrival it checks which emergencies are real: none, then or when the call was made, is a hoax (fee kept, a
 strike, `hoax_cooldown`; three strikes bar the caller for the round). A real emergency other than the one chosen is
 handled instead.
 
 - Under fire: escorts the caller's ship as an ally and fights whatever hit it in the last 90 s.
-- Boarded: docks and posts its guards beside the hostile NPCs aboard.
+- Boarded: docks and posts its guards beside the hostile NPCs aboard, each ordered after the nearest one
+  (`MobCommandSystem` attack orders, taken back when the guards come home).
 - Medical: docks so its paramedic treats the hurt aboard (up to 8 min).
 - Stranded: docks and leaves a `WGJudgeLineReliefCrate` (fuel, plating, tools, air); waits up to 5 min for thrust.
 - Adrift: comes alongside, lets the caller aboard and flies them to the nearest station.

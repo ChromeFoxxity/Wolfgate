@@ -1,6 +1,6 @@
 # CargoLoad
 
-Cargo weight. Every trade crate has a weight class (Light 1t, Standard 2t, Heavy 3t, Bulk 5t, in `WGCargoLoadDefault`),
+Cargo has weight, so a loaded ship flies worse. Every trade crate has a weight class (Light 1t, Standard 2t, Heavy 3t, Bulk 5t, in `WGCargoLoadDefault`),
 in the grid-mass units lift, gravgens and FTL already use: a hull tile weighs 0.5, so a 200-tile hauler is about 100.
 A sweep every two seconds sums the cargo aboard each grid. A ship carries `freeLoad` (5%) of its hull mass free, so its starting stock costs nothing; past that it keeps `hull / (hull + load - hull * freeLoad)` of its thrust in
 space (accelerating, braking, strafing and docking; not turning), down to `thrustFloor`; its cargo counts against
@@ -20,7 +20,8 @@ amber or red by the thrust cut, with the cut, spool and stored materials in its 
 the networked `WGCargoReadoutComponent` on the ship's grid only past that threshold, dirtied only when a shown figure
 changes. Frontier's cargo-console trading crates are Heavy (normal) and Bulk (express).
 
-The sweep indexes every docked port once and walks the cargo sets and the gauge's spool sets from that index, so its
+The sweep runs in five parts on successive ticks: loose cargo, material storage, the docked sets, readouts, helms. It
+indexes every docked port once and walks the cargo sets and the gauge's spool sets from that index, so its
 cost doesn't grow with docks times loaded grids. The jump itself still asks `GetAllDockedShuttles`.
 
 Entry points: `WGCargoLoadSystem` (`GetLoad`, `GetSetLoad`, `GetSetStored`, `GetSpaceFactor`, `GetCargoSet`, `IsAnchor`,

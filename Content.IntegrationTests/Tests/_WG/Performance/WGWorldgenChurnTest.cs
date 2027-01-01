@@ -46,11 +46,12 @@ public sealed class WGWorldgenChurnTest
         EntityUid loader = default;
         await server.WaitPost(() =>
         {
+            server.CfgMan.SetCVar(WGEmptyChunkCVars.EmptyChunksAsData, false); // the chunk entities are what is watched
             server.CfgMan.SetCVar(WGPerformanceCVars.ChunkUnloadGrace, 1f);
             server.CfgMan.SetCVar(WGChunkFreeCVars.ChunkFreeSeconds, 3f);
             map = maps.CreateMap(out var mapId);
             entMan.EnsureComponent<WorldControllerComponent>(map);
-            loader = entMan.SpawnEntity(null, new MapCoordinates(new Vector2(8f, 8f), mapId));
+            loader = entMan.Spawn(null, new MapCoordinates(new Vector2(8f, 8f), mapId));
             entMan.EnsureComponent<WorldLoaderComponent>(loader);
         });
         await pair.RunTicksSync(60);
@@ -126,10 +127,11 @@ public sealed class WGWorldgenChurnTest
         EntityUid loader = default;
         await server.WaitPost(() =>
         {
+            server.CfgMan.SetCVar(WGEmptyChunkCVars.EmptyChunksAsData, false); // the chunk entities are what is watched
             server.CfgMan.SetCVar(WGPerformanceCVars.ChunkUnloadGrace, 3f);
             map = maps.CreateMap(out var mapId);
             entMan.EnsureComponent<WorldControllerComponent>(map);
-            loader = entMan.SpawnEntity(null, new MapCoordinates(new Vector2(8f, 8f), mapId));
+            loader = entMan.Spawn(null, new MapCoordinates(new Vector2(8f, 8f), mapId));
             entMan.EnsureComponent<WorldLoaderComponent>(loader);
         });
         await pair.RunTicksSync(60);
@@ -179,13 +181,13 @@ public sealed class WGWorldgenChurnTest
         {
             for (var i = 0; i < 5; i++)
             {
-                var uid = entMan.SpawnEntity("WGTestAgedDebris", MapCoordinates.Nullspace);
+                var uid = entMan.Spawn("WGTestAgedDebris", MapCoordinates.Nullspace);
                 debris.Add(uid);
                 server.System<GCQueueSystem>().TryGCEntity(uid);
             }
 
             // The queue keeps its last entry, so a sentinel lets all five go.
-            server.System<GCQueueSystem>().TryGCEntity(entMan.SpawnEntity("WGTestAgedDebris", MapCoordinates.Nullspace));
+            server.System<GCQueueSystem>().TryGCEntity(entMan.Spawn("WGTestAgedDebris", MapCoordinates.Nullspace));
         });
         await pair.RunTicksSync(30);
 
@@ -218,10 +220,10 @@ public sealed class WGWorldgenChurnTest
         await server.WaitPost(() =>
         {
             // The queue only deletes past its minimum depth of one, so give it company.
-            debris = entMan.SpawnEntity("WGTestAgedDebris", MapCoordinates.Nullspace);
+            debris = entMan.Spawn("WGTestAgedDebris", MapCoordinates.Nullspace);
             gc.TryGCEntity(debris);
             for (var i = 0; i < 2; i++)
-                gc.TryGCEntity(entMan.SpawnEntity("WGTestAgedDebris", MapCoordinates.Nullspace));
+                gc.TryGCEntity(entMan.Spawn("WGTestAgedDebris", MapCoordinates.Nullspace));
         });
         await pair.RunTicksSync(30);
         await server.WaitPost(() => gc.TryGCEntity(debris));

@@ -27,6 +27,7 @@ using Content.Shared.Whitelist;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Network; // WOLFGATE(Performance)
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Events;
 using Robust.Shared.Physics.Systems;
@@ -63,6 +64,7 @@ public abstract partial class SharedDisposalUnitSystem : EntitySystem
     [Dependency] private   SharedUserInterfaceSystem _ui = default!;
     [Dependency] private   SharedMapSystem _map = default!;
     [Dependency] private SharedDeviceLinkSystem _device = default!; // Goobstation
+    [Dependency] private INetManager _wgNet = default!; // WOLFGATE(Performance)
     public static readonly ProtoId<SourcePortPrototype> ReadyPort = "DisposalReady"; // Goobstation
 
     protected static TimeSpan ExitAttemptDelay = TimeSpan.FromSeconds(0.5);
@@ -163,6 +165,9 @@ public abstract partial class SharedDisposalUnitSystem : EntitySystem
         if (args.Handled || args.Cancelled || args.Args.Target == null || args.Args.Used == null)
             return;
 
+        if (!EntityManager.System<Content.Shared._WG.CharacterSize.SharedCharacterSizeSystem>().MayPutIn(args.Args.User, args.Args.Target.Value)) // WOLFGATE(CharacterSize): a ride can start meanwhile
+            return;
+
         AfterInsert(uid, component, args.Args.Target.Value, args.Args.User, doInsert: true);
 
         args.Handled = true;
@@ -177,6 +182,10 @@ public abstract partial class SharedDisposalUnitSystem : EntitySystem
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
+
+        // WOLFGATE(Performance): every third tick, as nearly every unit is idle and the timers run in seconds; a client still predicts its own each tick
+        if (_wgNet.IsServer && GameTiming.CurTick.Value % 3 != 1)
+            return;
 
         var query = EntityQueryEnumerator<DisposalUnitComponent, MetaDataComponent>();
         while (query.MoveNext(out var uid, out var unit, out var metadata))
@@ -526,6 +535,9 @@ public abstract partial class SharedDisposalUnitSystem : EntitySystem
         if (!CanInsert(unitId, unit, toInsertId))
             return false;
 
+        if (!EntityManager.System<Content.Shared._WG.CharacterSize.SharedCharacterSizeSystem>().MayPutIn(userId, toInsertId)) // WOLFGATE(CharacterSize): not by choice with someone on your shoulders
+            return false;
+
         bool insertingSelf = userId == toInsertId;
 
         var delay = insertingSelf ? unit.EntryDelay : unit.DraggedEntryDelay;
@@ -820,6 +832,11 @@ public abstract partial class SharedDisposalUnitSystem : EntitySystem
 
         foreach (var entity in args.DumpQueue)
         {
+            // WOLFGATE(Asf) START: a dumped bag keeps what the unit doesn't take
+            if (_whitelistSystem.IsBlacklistPass(ent.Comp.Blacklist, entity) || _whitelistSystem.IsWhitelistFail(ent.Comp.Whitelist, entity))
+                continue;
+            // WOLFGATE END
+
             DoInsertDisposalUnit(ent, entity, args.User);
         }
     }

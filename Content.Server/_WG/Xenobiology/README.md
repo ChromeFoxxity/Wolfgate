@@ -108,6 +108,7 @@ feeding and the hull limit.
 
 - [`Content.IntegrationTests/Tests/_WG/Xenobiology/SlimeHeartTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenobiology/SlimeHeartTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Xenobiology/SlimeLatchTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenobiology/SlimeLatchTest.cs)
+- [`Content.IntegrationTests/Tests/_WG/Xenobiology/VolatileSlimeCellTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenobiology/VolatileSlimeCellTest.cs)
 - [`Content.IntegrationTests/Tests/_WG/Xenobiology/XenobiologyTest.cs`](../../../Content.IntegrationTests/Tests/_WG/Xenobiology/XenobiologyTest.cs)
 
 ### Prototypes
@@ -155,10 +156,11 @@ feeding and the hull limit.
 
 ### Guidebook
 
-- [`Resources/ServerInfo/_WG/Xenobiology/Guidebook/Xenobiology.xml`](../../../Resources/ServerInfo/_WG/Xenobiology/Guidebook/Xenobiology.xml)
+- [`Resources/ServerInfo/_WG/Xenobiology/Guidebook/Xenobiology.md`](../../../Resources/ServerInfo/_WG/Xenobiology/Guidebook/Xenobiology.md)
 
 ## Non-modular edits
 
+- [`Resources/Prototypes/Entities/Mobs/NPCs/animals.yml`](../../../Resources/Prototypes/Entities/Mobs/NPCs/animals.yml): the xenovac clears up dead monkeys and kobolds
 - [`Resources/Prototypes/Entities/Structures/Machines/lathe.yml`](../../../Resources/Prototypes/Entities/Structures/Machines/lathe.yml)
   - slime scanner and xenovac
   - slime grinder and bounty console boards

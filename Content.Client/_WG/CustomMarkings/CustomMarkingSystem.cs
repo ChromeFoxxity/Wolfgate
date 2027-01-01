@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using Content.Client._WG.Genitals;
+using Content.Client._WG.MadeSprites;
 using Content.Shared._WG.CustomMarkings;
 using Content.Shared._WG.Genitals.Events;
 using Content.Shared.Humanoid;
@@ -19,6 +20,7 @@ public sealed partial class CustomMarkingSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IResourceCache _resCache = default!;
+    [Dependency] private WGMadeSprites _maker = default!;
     [Dependency] private GenitalsVisualizerSystem _genitalsVisuals = default!;
     [Dependency] private SpriteSystem _sprite = default!;
 
@@ -95,7 +97,7 @@ public sealed partial class CustomMarkingSystem : EntitySystem
         if (!CustomMarkingRules.IsValidHash(hash) || _unavailable.Contains(hash))
             return false;
 
-        // Fetched before a reconnect: the root outlives this system.
+        // Fetched before a reconnect: the art outlives this system.
         if (_resources.Has(hash))
             return Load(hash, out rsi);
 
@@ -243,7 +245,7 @@ public sealed partial class CustomMarkingSystem : EntitySystem
     {
         try
         {
-            rsi = _resCache.GetResource<RSIResource>(CustomMarkingResources.PathFor(hash), false).RSI;
+            rsi = _resources.Load(hash, _maker);
         }
         catch (Exception e)
         {
@@ -305,7 +307,33 @@ public sealed partial class CustomMarkingSystem : EntitySystem
             if (!CanWear(ent, canvas))
                 continue;
 
-            var depth = GetLayerIndex(sprite, marking.Placement);
+            foreach (var (placement, facings) in CustomMarkingSides.Groups(marking))
+            {
+                Draw(i, new CustomMarking(marking.Hash, placement), facings, rsi, canvas);
+            }
+        }
+
+        ApplyErase(sprite, erase, covered);
+        return;
+
+        // Adds the facings of a marking that share a placement, in layers of their own.
+        void Draw(int number, CustomMarking marking, int facings, RSI rsi, int canvas)
+        {
+            // Art on the feet and legs goes under socks, and the rest of it over the hands.
+            if (GetLegsIndex(sprite, marking.Placement) is { } under)
+            {
+                DrawShare(number, marking, facings, rsi, canvas, Share.Legs, under);
+                DrawShare(number, marking, facings, rsi, canvas, Share.Rest, GetLayerIndex(sprite, marking.Placement));
+                return;
+            }
+
+            DrawShare(number, marking, facings, rsi, canvas, Share.All, GetLayerIndex(sprite, marking.Placement));
+        }
+
+        void DrawShare(int number, CustomMarking marking, int facings, RSI rsi, int canvas, Share share, int? depth)
+        {
+            // The map of what the art lies on is the same for both shares.
+            var over = share == Share.Legs ? GetLayerIndex(sprite, marking.Placement) : depth;
 
             // Clothing that hides part of the body hides the art on that part, which ArtFor has cut out already;
             // the rest of the marking stays, under or over the clothing as its placement has it. Art on the hair
@@ -317,14 +345,16 @@ public sealed partial class CustomMarkingSystem : EntitySystem
             foreach (var piece in PiecesOf(rig, marking.Placement, canvas))
             {
                 // Art on the body goes without the pixels that lay on a hidden body part.
-                var cut = rig != null ? ArtForRig(sprite, marking, rsi, rig, canvas, piece) : ArtFor(sprite, marking, rsi, depth);
+                var cut = rig != null
+                    ? ArtForRig(sprite, marking, rsi, rig, canvas, piece, facings: facings, share: share)
+                    : ArtFor(sprite, marking, rsi, over, facings, share);
                 if (cut is not { } shown)
                     continue;
 
-                var poses = rig == null ? null : PosesOf(sprite, marking, rsi, rig, canvas, piece);
-                AddLayer(LayerKey(i), shown.Rsi, posed => posed.Rsi);
+                var poses = rig == null ? null : PosesOf(sprite, marking, rsi, rig, canvas, piece, facings, share);
+                AddLayer(OnLegs(OnSide(LayerKey(number), facings), share), shown.Rsi, posed => posed.Rsi);
                 // The glowing pixels go just over the lit ones, drawn unshaded.
-                if (AddLayer(GlowKey(i), shown.Glow, posed => posed.Glow) is { } glow)
+                if (AddLayer(OnLegs(OnSide(GlowKey(number), facings), share), shown.Glow, posed => posed.Glow) is { } glow)
                     spriteComp.LayerSetShader(glow, SpriteSystem.UnshadedId.Id);
 
                 if (rig != null)
@@ -355,8 +385,6 @@ public sealed partial class CustomMarkingSystem : EntitySystem
                 }
             }
         }
-
-        ApplyErase(sprite, erase, covered);
     }
 
     /// <summary>The key of the layer drawing a body's custom marking at this position in its list.</summary>
@@ -365,10 +393,63 @@ public sealed partial class CustomMarkingSystem : EntitySystem
         return $"wg-custom-marking-{index}";
     }
 
+    /// <summary>The key of a marking's layer for some facings: its own for those that go with the front.</summary>
+    public static string OnSide(string key, int facings)
+    {
+        return (facings & 1) != 0 ? key : $"{key}-side-{facings}";
+    }
+
+    /// <summary>The key of the layer drawing what of a marking lies on the legs, while socks go over it.</summary>
+    public static string LegsKey(string key)
+    {
+        return $"{key}-legs";
+    }
+
+    private static string OnLegs(string key, Share share)
+    {
+        return share == Share.Legs ? LegsKey(key) : key;
+    }
+
     /// <summary>The key of the layer drawing the glowing pixels of a body's custom marking at this position in its list.</summary>
     public static string GlowKey(int index)
     {
         return $"wg-custom-marking-glow-{index}";
+    }
+
+    /// <summary>The index of the lowest layer of the underwear drawn as custom markings on a body, or null for none.</summary>
+    public int? UnderwearIndex(Entity<SpriteComponent?> sprite)
+    {
+        if (!TryComp<HumanoidAppearanceComponent>(sprite, out var humanoid))
+            return null;
+
+        int? lowest = null;
+        for (var i = 0; i < humanoid.CustomMarkings.Count && i < MaxLayers; i++)
+        {
+            if (CustomMarkingSides.CanVary(humanoid.CustomMarkings[i].Placement))
+                continue;
+
+            if (LowestLayer(sprite, humanoid, i) is { } index && (lowest == null || index < lowest))
+                lowest = index;
+        }
+
+        return lowest;
+    }
+
+    /// <summary>The index of the lowest layer drawing a body's custom marking at a position in its list, or null for none.</summary>
+    private int? LowestLayer(Entity<SpriteComponent?> sprite, HumanoidAppearanceComponent humanoid, int number)
+    {
+        int? lowest = null;
+        foreach (var key in humanoid.ClientCustomMarkingLayers)
+        {
+            // The pieces of a marking on looping parts are keyed after it.
+            var own = key == LayerKey(number) || key == GlowKey(number)
+                      || key.StartsWith($"{LayerKey(number)}-", StringComparison.Ordinal)
+                      || key.StartsWith($"{GlowKey(number)}-", StringComparison.Ordinal);
+            if (own && _sprite.LayerMapTryGet(sprite, key, out var index, false) && (lowest == null || index < lowest))
+                lowest = index;
+        }
+
+        return lowest;
     }
 
     /// <summary>
@@ -400,12 +481,14 @@ public sealed partial class CustomMarkingSystem : EntitySystem
             case CustomMarkingPlacement.Hair:
                 return GetIndexOverHead(sprite);
             case CustomMarkingPlacement.Front:
-                if (_sprite.LayerMapTryGet(sprite, "helmetcover", out index, false))
+                return GetIndexOverHats(sprite);
+            case CustomMarkingPlacement.UndergarmentTop:
+                if (_sprite.LayerMapTryGet(sprite, HumanoidVisualLayers.UndergarmentTop, out index, false))
                     return index;
 
                 break;
-            case CustomMarkingPlacement.UndergarmentTop:
-                if (_sprite.LayerMapTryGet(sprite, HumanoidVisualLayers.UndergarmentTop, out index, false))
+            case CustomMarkingPlacement.UndergarmentSocks:
+                if (_sprite.LayerMapTryGet(sprite, HumanoidVisualLayers.UndergarmentSocks, out index, false))
                     return index;
 
                 break;
@@ -417,6 +500,29 @@ public sealed partial class CustomMarkingSystem : EntitySystem
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// Where art on top of clothing goes: just under the helmet cover's layer, or under the pockets on a sprite that
+    /// draws that layer below the hat or the tail, as preview dolls, harpies and IPCs do. Null, for the top, when
+    /// neither is above them or the sprite has no helmet cover layer.
+    /// </summary>
+    private int? GetIndexOverHats(Entity<SpriteComponent?> sprite)
+    {
+        if (!_sprite.LayerMapTryGet(sprite, "helmetcover", out var cover, false))
+            return null;
+
+        var hats = -1;
+        if (_sprite.LayerMapTryGet(sprite, "head", out var head, false))
+            hats = head;
+
+        if (_sprite.LayerMapTryGet(sprite, HumanoidVisualLayers.Tail, out var tail, false))
+            hats = Math.Max(hats, tail);
+
+        if (cover > hats)
+            return cover;
+
+        return _sprite.LayerMapTryGet(sprite, "pocket1", out var pocket, false) && pocket > hats ? pocket : null;
     }
 
     /// <summary>

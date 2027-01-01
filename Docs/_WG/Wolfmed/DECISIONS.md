@@ -368,6 +368,12 @@ rolling 1 + total/full random limbs through `AmputationSystem.TryAmputate`. Tors
 *[M6 correction: until M3 Onyx's own per-part explosion roll could still take the head with the CVar off (P27). M3's
 veto in `AmputationSystem.HandlePartDamageApplied` makes this sentence true (`BlastHeadTest`).]*
 
+## Blast radiation limit (2026-12-29)
+
+One blast gives a body at most `wolfmed.blast_radiation_max` (2000) radiation damage, the owner's number for report 2794; a
+fissile uranium blast gave 30,000. 0 means no limit. The blast's other damage is not limited, and limbs are rolled on the
+whole blast. Tests: `WolfmedExplosionTest.BlastRadiationIsLimitedTest` and `LimitedRadiationStillTakesLimbsTest`.
+
 ## Dying view (2026-09-20)
 
 Client-only `WolfmedDyingEffectsSystem` + `WolfmedDyingOverlay` (shader `WolfmedDying`, `Textures/_WG/Wolfmed/Shaders/dying.swsl`).
@@ -5336,3 +5342,13 @@ armoured columns are the ones that matter: penetration and the artery line (a ra
 through a T3 suit, a warrior's does not) do most of the work there. A Downed body a xeno or fleshbeast is pulling can't
 struggle free (`WolfmedInescapableGripComponent` on the puller makes `WolfmedGrabResistSystem` refuse the struggle):
 the struggle's chance to break a grip let a downed marine slip a xeno dragging them to the nest.
+
+## Cryoxadone closes bleeds (2026-12-22)
+
+Suggestions 133 and 2086: a cryogenics patient had to be sutured first or bled out. Cryoxadone's brute healing already
+closed ordinary wounds ("Healing chemicals close wounds"), but not a pumping artery or a systemic bleed.
+`WolfmedSealBleeds` takes 0.1 a tick off the body's bleed rate while the patient is cold enough for the drug, worst bleed
+first, with no coagulant floor on an artery: a severity 30 artery stops in about a minute, and the brute healing then
+closes the wound. Internal bleeding stays surgery's. A wound no topical closes (`healingMultiplier: 0`, the
+eviscerations) keeps its floor, a chassis is left alone, and lost blood and limbs don't come back.
+`WolfmedReagentBleedingTest.CryoxadoneClosesArteriesTest`.

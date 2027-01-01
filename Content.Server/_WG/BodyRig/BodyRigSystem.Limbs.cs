@@ -146,7 +146,8 @@ public sealed partial class BodyRigSystem
                 StandUnfitted((uid, body), limbs, fallen);
         }
 
-        GiveUpShape(uid);
+        if (!TerminatingOrDeleted(uid))
+            _sizes.Fit(uid, null);
         RemComp<BodyRigLimbsComponent>(uid);
         RemComp<BodyRigWoundsComponent>(uid);
         RemComp<WGLimbPlacesComponent>(uid);
@@ -185,7 +186,7 @@ public sealed partial class BodyRigSystem
 
         // Read before the legs may go, and kept, so a body later refitted to other legs still moves at its species' speed.
         var speed = LegSpeed((uid, body));
-        _poses.SetPoses(uid, rig);
+        _poses.SetPoses(uid, rig, HasComp<BodyRigRaisedComponent>(uid));
         var limbs = EnsureComp<BodyRigLimbsComponent>(uid);
         limbs.Speed ??= speed;
 
@@ -311,7 +312,8 @@ public sealed partial class BodyRigSystem
     /// <summary>Records the abilities the custom body gives a limb beyond its kind's.</summary>
     private void GiveAbilities(Entity<BodyRigLimbsComponent> ent, EntityUid limb, int index, BodyRigData rig)
     {
-        var given = rig.Parts[index].Abilities & ~BodyRigRules.Innate(rig.Parts[index].Kind);
+        // A wing does nothing by itself; the flight muscles look for it.
+        var given = rig.Parts[index].Abilities & ~BodyRigRules.Innate(rig.Parts[index].Kind) & ~BodyRigAbility.Wing;
         if (given == BodyRigAbility.None)
             return;
 
@@ -348,7 +350,7 @@ public sealed partial class BodyRigSystem
     /// <param name="again">Whether the body is fitted to the same custom body as before, so that its limbs keep their parts.</param>
     private void FitParts(EntityUid uid, EntityUid torso, BodyRigData rig, BodyRigLimbsComponent limbs, bool again)
     {
-        var defaults = _traits.IsMechanical(torso) ? SyntheticLimbs : HumanLimbs;
+        var defaults = _traits.IsChassis(torso) ? SyntheticLimbs : HumanLimbs;
 
         // Its own limbs rather than the ones it has now: cyberware in one must not be copied to the others.
         var templates = NaturalLimbs((uid, Comp<BodyComponent>(uid)));
@@ -404,7 +406,7 @@ public sealed partial class BodyRigSystem
                 RemoveQuietly(limb);
             }
 
-            var added = Spawn(templates.GetValueOrDefault((type, side), defaults[(type, side)]), Transform(uid).Coordinates);
+            var added = SpawnAttachedTo(templates.GetValueOrDefault((type, side), defaults[(type, side)]), Transform(uid).Coordinates);
             var comp = Comp<BodyPartComponent>(added);
             comp.Symmetry = side;
             // A tail or segment of a body without bones, such as a slime's, has none either.

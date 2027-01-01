@@ -55,6 +55,7 @@ public sealed partial class UsedShipReinitSystem : EntitySystem
 
         var pending = new Queue<EntityUid>();
         pending.Enqueue(grid);
+        var respawned = new List<EntityUid>();
 
         while (pending.TryDequeue(out var parent))
         {
@@ -67,9 +68,21 @@ public sealed partial class UsedShipReinitSystem : EntitySystem
                     continue;
                 }
 
+                if (HasComp<WGRespawnedPartComponent>(child))
+                {
+                    respawned.Add(child);
+                    continue;
+                }
+
                 pending.Enqueue(child);
                 ReinitEntity(child);
             }
+        }
+
+        // A listing copied while these were still carried holds them. They go at once, before their owners spawn more.
+        foreach (var part in respawned)
+        {
+            Del(part);
         }
 
         // Nav map chunks are rebuilt from the tiles, not saved, so the console has nothing to draw.
@@ -100,6 +113,10 @@ public sealed partial class UsedShipReinitSystem : EntitySystem
         // A gun's modified stats are worked out on map init and not saved; a fire rate left at 0 never shoots.
         if (TryComp<GunComponent>(uid, out var gun))
             _gun.RefreshModifiers((uid, gun));
+
+        // Its pipe network forms on a later tick and takes the gas then.
+        if (TryComp<WGSavedPipeGasComponent>(uid, out var pipeGas))
+            pipeGas.Loaded = true;
 
         ResetUpgradeBaselines(uid);
         EnsureCashSlot(uid);

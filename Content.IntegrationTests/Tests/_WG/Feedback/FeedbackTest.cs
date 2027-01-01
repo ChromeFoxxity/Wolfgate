@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Content.Client._WG.Feedback;
 using Content.IntegrationTests.Tests.Interaction;
 using Content.Server._NF.CryoSleep;
@@ -126,7 +127,7 @@ public sealed class FeedbackTest : InteractionTest
             var serverLog = root.GetProperty("server_log").EnumerateArray().Select(l => l.GetProperty("message").GetString()).ToList();
             Assert.Multiple(() =>
             {
-                Assert.That(root.GetProperty("schema").GetInt32(), Is.EqualTo(1));
+                Assert.That(root.GetProperty("schema").GetInt32(), Is.EqualTo(2));
                 Assert.That(root.GetProperty("build").GetProperty("symphony_module").GetInt32(), Is.EqualTo(SharedSymphony.ModuleVersion));
                 Assert.That(root.GetProperty("server").GetProperty("round_id").GetInt32(), Is.EqualTo(roundId));
                 Assert.That(root.GetProperty("reporter").GetProperty("user_id").GetString(), Is.EqualTo(ServerSession.UserId.UserId.ToString()));
@@ -177,7 +178,10 @@ public sealed class FeedbackTest : InteractionTest
                 Steps = "ignored for a suggestion",
                 Screenshot = jpeg,
                 ClientInfo = new Dictionary<string, string> { ["fps"] = "60.0" },
-                ClientLog = new List<string> { "[ERRO] test: client line" },
+                ClientLog = new FeedbackClientLogData
+                {
+                    Lines = new List<FeedbackLogLine> { new() { Level = "error", Sawmill = "test", Message = "client line" } },
+                },
             });
 
             var suggestion = await Answer();
@@ -191,17 +195,17 @@ public sealed class FeedbackTest : InteractionTest
                 Assert.That(second.Steps, Is.Null);
                 Assert.That(second.Description, Is.EqualTo("Every pilot seat should have a cup holder."));
                 Assert.That(second.Screenshot, Is.EqualTo(jpeg));
-                Assert.That(second.Context, Does.Contain("[ERRO] test: client line"));
+                Assert.That(second.Context, Does.Contain("client line"));
             });
 
             // Not an image: the report is kept, the bytes are not.
-            await Send(new FeedbackSubmitEvent { Title = Title, Description = Description, Screenshot = new byte[] { 1, 2, 3, 4, 5, 6, 7, 8, 9 } });
+            await Send(new FeedbackSubmitEvent { Title = "Airlock ate my crowbar", Description = Description, Screenshot = new byte[] { 1, 2, 3, 4, 5, 6, 7, 8, 9 } });
             var plain = await Answer();
             Assert.That(plain.Error, Is.Null);
             Assert.That((await db.GetFeedbackReportAsync(plain.ReportId))!.Screenshot, Is.Null);
 
             await Server.WaitPost(() => cfg.SetCVar(FeedbackCVars.DailyLimit, 1));
-            await Send(new FeedbackSubmitEvent { Title = Title, Description = Description });
+            await Send(new FeedbackSubmitEvent { Title = "Airlock ate my wrench", Description = Description });
             Assert.That((await Answer()).Error, Is.EqualTo("wg-feedback-error-daily"));
 
             await Server.WaitPost(() => cfg.SetCVar(FeedbackCVars.Enabled, false));
@@ -212,16 +216,17 @@ public sealed class FeedbackTest : InteractionTest
             await Client.WaitPost(() => system.RequestHistory());
             await WaitFor(() => _histories.Count > 0, "The server did not send the player's reports.");
             var listed = _histories[0].Reports;
-            Assert.That(listed.Select(r => r.Id), Is.EqualTo(new[] { plain.ReportId, suggestion.ReportId, stored.ReportId }));
+            // A pooled pair can come with reports of an earlier test, which are older.
+            Assert.That(listed.Take(3).Select(r => r.Id), Is.EqualTo(new[] { plain.ReportId, suggestion.ReportId, stored.ReportId }));
             Assert.Multiple(() =>
             {
                 Assert.That(listed[1].Kind, Is.EqualTo(FeedbackKind.Suggestion));
                 Assert.That(listed[2].Title, Is.EqualTo(Title));
-                Assert.That(listed.Select(r => r.Status), Is.All.EqualTo(FeedbackStatus.Pending));
+                Assert.That(listed.Take(3).Select(r => r.Status), Is.All.EqualTo(FeedbackStatus.Pending));
             });
             await Client.WaitAssertion(() =>
             {
-                Assert.That(window.FindControl<BoxContainer>("HistoryList").ChildCount, Is.EqualTo(3));
+                Assert.That(window.FindControl<BoxContainer>("HistoryList").ChildCount, Is.EqualTo(listed.Count));
             });
 
             // Staff mark the bug fixed while the player is on: they are told now.
@@ -252,6 +257,32 @@ public sealed class FeedbackTest : InteractionTest
 
             Assert.That((await db.GetFeedbackReportAsync(stored.ReportId))!.NotifyPlayer, Is.False,
                 "Closing the notice did not mark the report seen.");
+
+            // The player takes back an open report: it is kept, marked, with the reason. An answered one stays answered.
+            foreach (var takenBack in new[] { stored.ReportId, plain.ReportId })
+            {
+                _histories.Clear();
+                await Client.WaitPost(() => system.Withdraw(takenBack, "Found it in the options."));
+                await WaitFor(() => _histories.Count > 0, "The server did not answer the withdrawal.");
+                await Task.Delay(TimeSpan.FromSeconds(1.1));
+            }
+
+            Assert.That((await db.GetFeedbackReportAsync(stored.ReportId))!.Status, Is.EqualTo("fixed"), "An answered report was withdrawn.");
+            var withdrawn = await db.GetFeedbackReportAsync(plain.ReportId);
+            Assert.That(withdrawn!.Status, Is.EqualTo("withdrawn"));
+            Assert.That(JsonNode.Parse(withdrawn.Context)!["withdrawn"]!["reason"]!.GetValue<string>(), Is.EqualTo("Found it in the options."));
+            Assert.That(JsonNode.Parse(withdrawn.Context)!["schema"], Is.Not.Null, "The snapshot was lost.");
+            Assert.That(_histories[0].Reports.Single(r => r.Id == plain.ReportId).Status, Is.EqualTo(FeedbackStatus.Withdrawn));
+            Assert.That(await db.WithdrawFeedbackReportAsync(Guid.NewGuid(), suggestion.ReportId, null), Is.False, "Someone else's report was withdrawn.");
+
+            // A second one in the same second is refused, and the player is told.
+            _histories.Clear();
+            await Client.WaitPost(() =>
+            {
+                system.Withdraw(stored.ReportId, string.Empty);
+                system.Withdraw(stored.ReportId, string.Empty);
+            });
+            await WaitFor(() => _histories.Any(h => h.Error == "wg-feedback-withdraw-error-cooldown"), "The server did not say why it refused the withdrawal.");
 
             // The panel writes a status itself while the player is away: they are told when they log in.
             var user = ServerSession.UserId.UserId;

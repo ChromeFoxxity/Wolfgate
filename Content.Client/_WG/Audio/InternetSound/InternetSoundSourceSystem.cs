@@ -99,17 +99,18 @@ public sealed partial class InternetSoundSourceSystem : EntitySystem
 
     /// <summary>
     /// Whether an item such as a boombox is heard now: playing, turned up, and within its range. A voice kept on past
-    /// the range by <see cref="Hysteresis"/> is silent there and doesn't count.
+    /// the range by <see cref="Hysteresis"/> is silent there and doesn't count. Checks one track when given.
     /// </summary>
-    public bool AnyAudible()
+    public bool AnyAudible(int? track = null)
     {
         var listener = _listener.GetListener();
         foreach (var (uid, voice) in _voices)
         {
-            if (!Exists(voice.Stream)
+            if ((track != null && voice.Track != track)
+                || !Exists(voice.Stream)
                 || !TryComp<InternetSoundSourceComponent>(uid, out var source)
                 || source.Volume <= SilentVolume
-                || !TryComp<TransformComponent>(uid, out var xform)
+                || !TryComp(uid, out TransformComponent? xform)
                 || xform.MapID != listener.MapId)
             {
                 continue;
@@ -131,7 +132,7 @@ public sealed partial class InternetSoundSourceSystem : EntitySystem
     private void StartVoice(EntityUid uid, InternetSoundSourceComponent source, float gain)
     {
         // Querying the cache before the file arrives would cache it as missing and poison later playback.
-        if (source.Path is not { } path || !_resources.ContentFileExists(new ResPath(path)))
+        if (source.Path is not { } path || !InternetSoundResources.Exists(_resources, new ResPath(path)))
             return;
 
         AudioResource resource;
